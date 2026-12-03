@@ -1,0 +1,759 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Gullrock Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a hushed, stormy point-and-click mystery
+   IDEA an old lighthouse keeper's world: brass, oilskin, lamp-gold against storm-blue
+   PICTURE the room itself, a large painted SVG scene you tap into
+   COLOUR night navy ground, lamp gold accent, sea teal support, rust red for danger
+   TYPE IM Fell English SC display + Alegreya Sans text
+   LAYOUT header strip, scene full width, narration line, rooms + satchel under it; same order on phone */
+:root{color-scheme:dark;--bg:#0a1118;--panel:#111d27;--panel2:#16252f;--line:#2a3d4b;--ink:#e9e2d0;--dim:#9fb0b8;--gold:#f2b84b;--teal:#2fa39a;--rust:#d0563c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#16283a 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+#app{max-width:1100px;margin:0 auto;padding-block:14px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font:400 clamp(26px,4vw,40px)/1.05 "IM Fell English SC",Georgia,serif;margin:0;letter-spacing:.01em;color:var(--gold);flex:1 1 auto}
+h1 small{display:block;font:italic 15px/1.3 "IM Fell English",Georgia,serif;color:var(--dim);letter-spacing:0}
+.stats{display:flex;gap:8px;align-items:center}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.tools{display:flex;gap:6px}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.ib:hover{background:var(--panel2);border-color:#3d5566}
+.ib:focus-visible,.btn:focus-visible,.slot:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ib svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib.hintb{border-color:#6b5426;background:#2a2213}
+.ib.hintb svg{stroke:var(--gold)}
+.stage{position:relative;aspect-ratio:5/3;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 20px 50px -20px #000}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.hs{cursor:pointer;outline:none}
+.hs .hit{fill:transparent;stroke:transparent;stroke-width:3;stroke-dasharray:10 8;transition:stroke .15s}
+.hs:hover .hit,.hs:focus-visible .hit,.reveal .hs .hit{stroke:rgba(242,184,75,.9)}
+.sel-mode .hs:hover .hit{stroke:#7de3d8}
+.flash{opacity:0;pointer-events:none}
+.lightning .flash{animation:flash 1.1s ease-out}
+@keyframes flash{0%{opacity:0}6%{opacity:.9}12%{opacity:.1}20%{opacity:.75}100%{opacity:0}}
+.rain{animation:rain .45s linear infinite}
+@keyframes rain{from{transform:translate(6px,-40px)}to{transform:translate(0,0)}}
+.beam{transform-box:view-box;transform-origin:500px 250px;animation:sweep 6s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+.blink{animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.shake{animation:shake .12s linear infinite}
+@keyframes shake{50%{transform:translate(1px,-1px)}}
+.puff{animation:puff 2.2s ease-out infinite}
+@keyframes puff{from{transform:translate(0,0) scale(.6);opacity:.6}to{transform:translate(18px,-70px) scale(1.8);opacity:0}}
+.puff{transform-box:fill-box;transform-origin:center}
+.flicker{animation:flick 2.6s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.85}40%{opacity:1}55%{opacity:.7}70%{opacity:.95}}
+.msg{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:10px 14px;min-height:3.2em;font-size:17px}
+.msg em{color:var(--gold);font-style:normal;font-weight:500}
+.msg.new{animation:msgin .35s ease-out}
+@keyframes msgin{from{opacity:.2;transform:translateY(3px)}to{opacity:1;transform:none}}
+.lower{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+.rooms{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rooms .lab,.satchel .lab{font-size:14px;color:var(--dim);margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.chip[aria-current=true]{background:#2a2213;border-color:#6b5426;color:var(--gold)}
+.satchel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-top:6px}
+.slot{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:#0c161e;display:grid;place-items:center;cursor:pointer;padding:6px;position:relative}
+.slot svg{width:100%;height:100%}
+.slot.empty{cursor:default;opacity:.45;border-style:dashed}
+.slot.on{border-color:var(--teal);background:#0f2a2c;box-shadow:0 0 0 2px var(--teal) inset}
+.slot.newi{animation:newi 1s ease-out}
+@keyframes newi{0%{box-shadow:0 0 0 0 var(--gold)}100%{box-shadow:0 0 0 14px transparent}}
+.selinfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:15px;color:var(--dim)}
+.selinfo b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 16px;cursor:pointer;min-height:42px}
+.btn:hover{border-color:#3d5566}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#1b1407;font-weight:700}
+.btn.pri:hover{background:#ffc965}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(3,7,10,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.card{position:relative;width:min(600px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 30px 80px -20px #000}
+.card h2{font:400 28px/1.1 "IM Fell English SC",Georgia,serif;color:var(--gold);margin:0 44px 10px 0}
+.card p{margin:.4em 0 .8em}
+.x{position:absolute;top:12px;right:12px}
+.fig{width:100%;border-radius:10px;display:block;background:#0b141b}
+.status{min-height:1.6em;margin-top:10px;color:var(--dim);font-size:15px}
+.status.good{color:#8fe0b4}.status.bad{color:#f0a08c}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px}
+.keypad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:12px}
+.key{height:54px;border-radius:10px;border:1px solid #6b5426;background:linear-gradient(#3a2e16,#241c0d);color:#f6dd9b;font:500 22px "Alegreya Sans";cursor:pointer}
+.key:active{transform:translateY(1px)}
+.screen{display:flex;gap:8px;justify-content:center}
+.screen span{width:46px;height:58px;border-radius:8px;background:#06100b;border:1px solid #23402e;color:#7ef0a8;font:700 30px/58px "Alegreya Sans";text-align:center;font-variant-numeric:tabular-nums}
+.dials{display:flex;gap:12px;justify-content:center;margin-top:6px}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dial button{width:56px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.wheel{width:62px;height:66px;border-radius:10px;border:2px solid #8a6a2c;background:linear-gradient(#e8d9b5,#b9a47a);color:#2a1d0c;font:400 38px/62px "IM Fell English SC",serif;text-align:center}
+.swatch{width:64px;height:64px;border-radius:50%;border:4px solid #8a6a2c;cursor:pointer;box-shadow:inset 0 -6px 12px rgba(0,0,0,.35)}
+.breakers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px;background:#1d252c;border:1px solid #3a4750;border-radius:10px;padding:14px 10px}
+.brk{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:var(--dim)}
+.brk button{width:100%;max-width:52px;height:84px;border-radius:8px;border:1px solid #4b5862;background:#0e1418;cursor:pointer;position:relative}
+.brk button i{position:absolute;left:18%;right:18%;height:42%;border-radius:5px;background:#c5ccd1;transition:top .15s,background .15s}
+.brk button.up i{top:6%;background:#8fe0b4}
+.brk button.down i{top:52%;background:#d0563c}
+.ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.ctrl{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ctrl b{font-weight:500}
+.ctrl .st{font-size:14px;color:var(--dim)}
+.page{background:#e9dfc4;color:#2b2214;border-radius:8px;padding:18px 20px;font:19px/1.45 "IM Fell English",Georgia,serif;min-height:220px;box-shadow:inset 0 0 40px rgba(120,90,40,.35)}
+.page .d{font-style:italic;color:#6b5330;display:block;margin-bottom:6px}
+.morse{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;background:#efe6cf;color:#2b2214;border-radius:8px;padding:14px}
+.morse div{display:flex;justify-content:space-between;gap:6px;font:20px "IM Fell English SC",serif;border-bottom:1px dotted #b9a47a;padding:2px 4px}
+.morse span{font:700 18px "Alegreya Sans";letter-spacing:2px}
+.title-card{text-align:left}
+.title-card .big{font:400 clamp(40px,8vw,64px)/1 "IM Fell English SC",Georgia,serif;color:var(--gold);margin:0 0 6px}
+.title-card .lede{font:italic 19px/1.5 "IM Fell English",Georgia,serif;color:#d8cfb8}
+.goal{background:#0c161e;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px}
+.stars{font-size:34px;color:var(--gold);letter-spacing:6px}
+.hintlist{margin:0;padding-left:20px}
+.hintlist li{margin:.4em 0}
+.howto{font-size:15px;color:var(--dim)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(min-width:820px){.lower{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:start}.rooms{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;align-content:flex-start}}
+@media(max-width:600px){.stage{aspect-ratio:auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}.stage::-webkit-scrollbar{display:none}.stage>svg{position:relative;width:170%;height:auto;aspect-ratio:5/3}.pan{position:absolute;right:10px;bottom:10px;background:rgba(5,10,14,.75);color:var(--ink);font-size:13px;padding:4px 10px;border-radius:999px;pointer-events:none;transition:opacity .4s}}
+@media(min-width:601px){.pan{display:none}}
+@media(max-width:560px){header{gap:8px}.stats .pill{padding:5px 10px;font-size:15px}.ib{width:42px;height:42px}.msg{font-size:16px}.card{padding:16px}.keypad{grid-template-columns:repeat(3,58px)}.swatch{width:54px;height:54px}.wheel{width:54px}.dials{gap:8px}}
+@media(prefers-reduced-motion:reduce){.rain,.beam,.blink,.shake,.puff,.flicker,.lightning .flash{animation:none}}
+</style>
+
+<div id="app">
+  <header>
+    <h1>Gullrock Light<small>Light the lamp. Then find your way out.</small></h1>
+    <div class="stats"><span class="pill" id="timer" title="Time">0:00</span><span class="pill" id="hintc" title="Hints used">0 hints</span></div>
+    <div class="tools">
+      <button class="ib hintb" id="bHint" aria-label="Get a hint" title="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
+      <button class="ib" id="bReveal" aria-label="Show things to tap" title="Show hotspots"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
+      <button class="ib" id="bSound" aria-label="Sound on or off" title="Sound"><svg viewBox="0 0 24 24" id="sndIcon"></svg></button>
+      <button class="ib" id="bMenu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </header>
+  <div class="stage-wrap" style="position:relative"><div class="stage" id="stage"><svg id="scene" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Room"></svg></div><div class="pan" id="pan">◂ swipe to look around ▸</div></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="lower">
+    <div class="rooms" id="rooms"></div>
+    <div class="satchel"><span class="lab">Satchel</span><div class="slots" id="slots"></div><div class="selinfo" id="selinfo"></div></div>
+  </div>
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='gullrock-light-v1';
+const ROOMS={cottage:"Keeper's cottage",hall:'Tower hall',cellar:'Cellar',lamp:'Lamp room'};
+const fresh=()=>({v:1,room:'cottage',inv:[],sel:null,f:{},t:0,hints:0,tier:{},visited:['cottage'],brk:[0,1,0,0,0,0],gen:{fuel:0,choke:0,prime:0},door:[0,0,0,0],safe:[0,0,0,0],started:false,muted:false});
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1)S=Object.assign(fresh(),o);}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const F=S.f;
+const has=i=>S.inv.includes(i);
+const give=i=>{if(!has(i)){S.inv.push(i);S.newItem=i;sfx('pick')}};
+const take=i=>{S.inv=S.inv.filter(x=>x!==i);if(S.sel===i)S.sel=null};
+const power=()=>F.genOn&&F.fuseIn&&S.brk.every(b=>b);
+
+/* ---------- audio ---------- */
+let AC=null,master=null,amb={};
+function audio(){
+  if(AC)return;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  master=AC.createGain();master.gain.value=S.muted?0:.8;master.connect(AC.destination);
+  const len=AC.sampleRate*3,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;d[i]=w;}
+  const bbuf=AC.createBuffer(1,len,AC.sampleRate),bd=bbuf.getChannelData(0);
+  for(let i=0;i<len;i++){last=(last+.02*(Math.random()*2-1))/1.02;bd[i]=last*3.5}
+  amb.white=buf;amb.brown=bbuf;
+  const rain=AC.createBufferSource();rain.buffer=buf;rain.loop=true;
+  const rf=AC.createBiquadFilter();rf.type='bandpass';rf.frequency.value=2600;rf.Q.value=.4;
+  amb.rainG=AC.createGain();amb.rainG.gain.value=.05;rain.connect(rf).connect(amb.rainG).connect(master);rain.start();
+  const wind=AC.createBufferSource();wind.buffer=bbuf;wind.loop=true;
+  const wf=AC.createBiquadFilter();wf.type='lowpass';wf.frequency.value=500;
+  const lfo=AC.createOscillator();lfo.frequency.value=.08;const lg=AC.createGain();lg.gain.value=300;lfo.connect(lg).connect(wf.frequency);lfo.start();
+  amb.windG=AC.createGain();amb.windG.gain.value=.25;wind.connect(wf).connect(amb.windG).connect(master);wind.start();
+  const hum=AC.createOscillator();hum.type='sawtooth';hum.frequency.value=48;
+  const hf=AC.createBiquadFilter();hf.type='lowpass';hf.frequency.value=180;
+  amb.humG=AC.createGain();amb.humG.gain.value=0;hum.connect(hf).connect(amb.humG).connect(master);hum.start();
+  mix();
+}
+function mix(){
+  if(!AC)return;const r=S.room,t=AC.currentTime;
+  const rain={cottage:.05,hall:.03,cellar:.012,lamp:.09}[r],wind={cottage:.22,hall:.3,cellar:.08,lamp:.5}[r];
+  amb.rainG.gain.setTargetAtTime(rain,t,.6);amb.windG.gain.setTargetAtTime(wind,t,.6);
+  amb.humG.gain.setTargetAtTime(F.genOn?(r==='cellar'?.07:r==='hall'?.025:.008):0,t,.5);
+}
+function tone(f,dur,type='sine',vol=.15,delay=0,to){
+  if(!AC||S.muted)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05);
+}
+function noise(dur,freq,vol,delay=0,type='lowpass',brown){
+  if(!AC||S.muted)return;const t=AC.currentTime+delay,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=brown?amb.brown:amb.white;fl.type=type;fl.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  s.connect(fl).connect(g).connect(master);s.start(t);s.stop(t+dur+.1);
+}
+function sfx(k){
+  if(!AC)return;
+  if(k==='tap')tone(820,.05,'triangle',.06);
+  if(k==='pick'){tone(660,.18,'sine',.12);tone(990,.3,'sine',.1,.09)}
+  if(k==='bad'){tone(150,.25,'sawtooth',.08);tone(110,.3,'sawtooth',.06,.08)}
+  if(k==='unlock'){noise(.15,900,.25);tone(220,.12,'square',.05,.02);tone(523,.25,'sine',.1,.12);tone(659,.25,'sine',.1,.22);tone(784,.5,'sine',.1,.32)}
+  if(k==='click')noise(.06,3000,.15,0,'highpass');
+  if(k==='step'){noise(.12,300,.25,0,'lowpass',1);noise(.12,300,.2,.22,'lowpass',1)}
+  if(k==='strike'){noise(.35,4000,.25,0,'highpass');tone(300,.4,'sine',.03,.05,600)}
+  if(k==='squish')noise(.15,500,.25,0,'lowpass',1);
+  if(k==='engine'){for(let i=0;i<8;i++)noise(.1,260,.35-i*.03,i*.11,'lowpass',1)}
+  if(k==='cough'){noise(.12,260,.35,0,'lowpass',1);noise(.18,200,.25,.25,'lowpass',1)}
+  if(k==='pour'){noise(1.2,1400,.12,0,'bandpass')}
+  if(k==='thunder'){noise(3.2,140,.9,0,'lowpass',1);noise(1.6,400,.4,.05,'lowpass',1)}
+  if(k==='win'){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.6,'sine',.09,i*.16))}
+  if(k==='horn'){tone(98,2.2,'sawtooth',.05);tone(147,2.2,'sawtooth',.03)}
+}
+function lightning(){
+  const st=$('#stage');st.classList.remove('lightning');void st.offsetWidth;st.classList.add('lightning');
+  setTimeout(()=>sfx('thunder'),700+Math.random()*1200);
+}
+(function loopStorm(){setTimeout(()=>{if(S.started&&!F.won&&S.room!=='cellar'&&$('#modal').hidden)lightning();loopStorm()},16000+Math.random()*22000)})();
+
+/* ---------- items ---------- */
+const I={
+  note:{n:'Folded note',d:'Damp paper, a hurried hand. Tap Examine to read it.',read:'note'},
+  matches:{n:'Matchbox',d:'Swan Vestas, half full. Strike-anywhere.'},
+  logbook:{n:"Keeper's logbook",d:'Leather-bound, salt-stained. Tap Examine to read.',read:'logbook'},
+  lantern:{n:'Storm lantern',d:'Brass and glass, full of paraffin, wick trimmed. Unlit.'},
+  lanternLit:{n:'Lit lantern',d:'A steady little flame. Good for dark places.'},
+  canEmpty:{n:'Empty oil can',d:'A long-spouted can. Bone dry.'},
+  canFull:{n:'Oil can (full)',d:'Heavy with lamp oil. Careful not to spill it.'},
+  key:{n:'Brass key',d:'Heavy, old, stamped "COTTAGE".'},
+  fuse:{n:'30A fuse',d:'A ceramic cartridge fuse with brass ends.'},
+  crank:{n:'Winding crank',d:'An iron crank with a square socket end.'},
+  card:{n:'Morse card',d:'A signalling chart. Tap Examine to read it.',read:'card'}
+};
+const ICON={
+  note:`<rect x="10" y="10" width="28" height="30" rx="2" fill="#e9dfc4" transform="rotate(-8 24 24)"/><path d="M15 18h16M15 23h14M15 28h16M15 33h9" stroke="#7a6545" stroke-width="1.6" transform="rotate(-8 24 24)"/>`,
+  matches:`<rect x="8" y="14" width="32" height="20" rx="2" fill="#b5302a"/><rect x="8" y="20" width="32" height="8" fill="#f0d27a"/><rect x="34" y="9" width="3" height="12" fill="#e8d5a8" transform="rotate(20 35 15)"/><circle cx="37.5" cy="9" r="2.4" fill="#b5302a" transform="rotate(20 35 15)"/>`,
+  logbook:`<rect x="10" y="8" width="28" height="34" rx="2" fill="#5b3a22"/><rect x="13" y="8" width="3" height="34" fill="#3f2715"/><rect x="20" y="16" width="14" height="6" rx="1" fill="#c9a45a"/>`,
+  lantern:`<path d="M18 10h12l2 6H16z" fill="#a98a3c"/><rect x="15" y="16" width="18" height="20" rx="3" fill="#2a3b44" stroke="#c9a45a" stroke-width="2"/><rect x="14" y="36" width="20" height="5" rx="1" fill="#a98a3c"/><path d="M20 10q4-6 8 0" stroke="#c9a45a" stroke-width="2" fill="none"/>`,
+  lanternLit:`<circle cx="24" cy="26" r="16" fill="#f2b84b" opacity=".25"/><path d="M18 10h12l2 6H16z" fill="#a98a3c"/><rect x="15" y="16" width="18" height="20" rx="3" fill="#ffd27a" stroke="#c9a45a" stroke-width="2"/><path d="M24 20q4 6 0 11q-4-5 0-11z" fill="#fff4cf"/><rect x="14" y="36" width="20" height="5" rx="1" fill="#a98a3c"/><path d="M20 10q4-6 8 0" stroke="#c9a45a" stroke-width="2" fill="none"/>`,
+  canEmpty:`<path d="M12 18h20v22H12z" fill="#7b8790"/><path d="M14 18l4-6h8l4 6" fill="#5f6a72"/><path d="M30 22l12-10" stroke="#5f6a72" stroke-width="3"/><rect x="12" y="26" width="20" height="3" fill="#5f6a72"/>`,
+  canFull:`<path d="M12 18h20v22H12z" fill="#7b8790"/><path d="M14 18l4-6h8l4 6" fill="#5f6a72"/><path d="M30 22l12-10" stroke="#5f6a72" stroke-width="3"/><rect x="12" y="26" width="20" height="3" fill="#5f6a72"/><rect x="12" y="30" width="20" height="10" fill="#d9a43a"/><circle cx="42" cy="17" r="2" fill="#d9a43a"/>`,
+  key:`<circle cx="14" cy="24" r="8" fill="none" stroke="#d9b04a" stroke-width="4"/><path d="M22 24h20M36 24v6M41 24v5" stroke="#d9b04a" stroke-width="4"/>`,
+  fuse:`<rect x="10" y="19" width="28" height="10" rx="2" fill="#ece5d5"/><rect x="6" y="18" width="7" height="12" rx="1" fill="#c9a45a"/><rect x="35" y="18" width="7" height="12" rx="1" fill="#c9a45a"/><text x="24" y="27.5" font-size="7" text-anchor="middle" fill="#5b4a2e" font-family="sans-serif" font-weight="700">30A</text>`,
+  crank:`<path d="M10 38V16h22" stroke="#9aa4ab" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="30" y="11" width="10" height="10" fill="#6d777e"/><rect x="5" y="34" width="10" height="9" rx="3" fill="#5b3a22"/>`,
+  card:`<rect x="8" y="10" width="32" height="28" rx="2" fill="#efe6cf"/><path d="M13 17h3M19 17h8M13 24h8M24 24h3M30 24h3M13 31h3M19 31h3M25 31h8" stroke="#2b2214" stroke-width="2.4" stroke-linecap="round"/>`
+};
+const icon=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ---------- scene art ---------- */
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const DEFS=`<defs>
+<linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2618"/><stop offset="1" stop-color="#2a1a10"/></linearGradient>
+<linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2f1d"/><stop offset="1" stop-color="#2b1a0f"/></linearGradient>
+<linearGradient id="gStorm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1622"/><stop offset=".6" stop-color="#1c3140"/><stop offset="1" stop-color="#0d1e29"/></linearGradient>
+<linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12303c"/><stop offset="1" stop-color="#071319"/></linearGradient>
+<linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0cf7a"/><stop offset="1" stop-color="#8a6526"/></linearGradient>
+<linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d8a96" stop-opacity=".55"/><stop offset=".5" stop-color="#d7f0ee" stop-opacity=".55"/><stop offset="1" stop-color="#3d6470" stop-opacity=".55"/></linearGradient>
+<linearGradient id="gStone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1217"/><stop offset=".25" stop-color="#0d1217" stop-opacity="0"/><stop offset=".75" stop-color="#0d1217" stop-opacity="0"/><stop offset="1" stop-color="#0d1217"/></linearGradient>
+<linearGradient id="gBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".7"/><stop offset="1" stop-color="#ffe7a6" stop-opacity="0"/></linearGradient>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#ffc56b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc56b" stop-opacity="0"/></radialGradient>
+<radialGradient id="gLantern" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#ffb867" stop-opacity=".32"/><stop offset=".55" stop-color="#7a4a1c" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="gVig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+<pattern id="pStone" width="90" height="44" patternUnits="userSpaceOnUse"><rect width="90" height="44" fill="#37424d"/><rect x="2" y="2" width="41" height="18" rx="3" fill="#3e4a56"/><rect x="47" y="2" width="41" height="18" rx="3" fill="#3a4651"/><rect x="-21" y="24" width="41" height="18" rx="3" fill="#3a4651"/><rect x="24" y="24" width="41" height="18" rx="3" fill="#414d59"/><rect x="69" y="24" width="41" height="18" rx="3" fill="#3e4a56"/></pattern>
+<pattern id="pCellar" width="90" height="44" patternUnits="userSpaceOnUse"><rect width="90" height="44" fill="#1d1812"/><rect x="2" y="2" width="41" height="18" rx="4" fill="#2a2219"/><rect x="47" y="2" width="41" height="18" rx="4" fill="#261f17"/><rect x="-21" y="24" width="41" height="18" rx="4" fill="#261f17"/><rect x="24" y="24" width="41" height="18" rx="4" fill="#2d251b"/><rect x="69" y="24" width="41" height="18" rx="4" fill="#2a2219"/></pattern>
+<pattern id="pGrate" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#1a1f24"/><path d="M0 12h24M12 0v24" stroke="#2e353c" stroke-width="3"/></pattern>
+<clipPath id="cWin"><rect x="76" y="86" width="158" height="188"/></clipPath>
+</defs>`;
+const hs=(id,x,y,w,h,label)=>`<g class="hs" data-hs="${id}" tabindex="0" role="button" aria-label="${label}"><rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/></g>`;
+function rainLines(x,y,w,h,n,col='#9cc3d4'){seed=11;let s='';for(let i=0;i<n;i++){const a=x+rnd()*w,b=y-40+rnd()*(h+40);s+=`<path d="M${a.toFixed(0)} ${b.toFixed(0)}l-5 22" stroke="${col}" stroke-opacity="${(.25+rnd()*.35).toFixed(2)}" stroke-width="1.4"/>`}return s}
+function shipMini(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0h120l-18 22h-86z" fill="#1c1510"/><path d="M0 0V-90" stroke="#1c1510" stroke-width="3"/><path d="M-30 0V-60" stroke="#1c1510" stroke-width="2.5"/><path d="M2 -84q36 22 0 70z" fill="#d9ccaa"/><path d="M-28 -55q-26 18 0 48z" fill="#cbbd98"/></g>`}
+
+function sCottage(){
+  let s=`<rect width="1000" height="600" fill="url(#gWood)"/>`;
+  for(let x=0;x<1000;x+=46)s+=`<rect x="${x}" y="0" width="2" height="500" fill="#1d120a" opacity=".7"/>`;
+  s+=`<rect y="505" width="1000" height="95" fill="url(#gFloor)"/>`;
+  for(let y=520;y<600;y+=22)s+=`<rect y="${y}" width="1000" height="2" fill="#1d120a" opacity=".6"/>`;
+  s+=`<rect y="496" width="1000" height="12" fill="#22140b"/>`;
+  // candle glow
+  s+=`<circle cx="612" cy="380" r="230" fill="url(#gGlow)" class="flicker"/>`;
+  // window
+  s+=`<rect x="64" y="74" width="182" height="214" rx="4" fill="#4a3020"/><rect x="76" y="86" width="158" height="188" fill="url(#gStorm)"/>
+  <path d="M76 214q40-10 80 0t78-4V274H76z" fill="url(#gSea)"/><path d="M84 230q12-5 24 0M140 244q14-6 28 0M190 226q10-4 20 0" stroke="#5f8f9e" stroke-width="2" fill="none" opacity=".6"/>
+  <g clip-path="url(#cWin)"><g class="rain">${rainLines(76,86,170,188,26)}</g><rect class="flash" x="76" y="86" width="158" height="188" fill="#dfefff"/></g>
+  <rect x="152" y="86" width="6" height="188" fill="#4a3020"/><rect x="76" y="176" width="158" height="6" fill="#4a3020"/><rect x="56" y="284" width="198" height="12" rx="2" fill="#5b3a24"/>`;
+  // bed
+  s+=`<rect x="22" y="318" width="26" height="200" rx="4" fill="#4b2e1b"/><rect x="22" y="310" width="26" height="14" rx="5" fill="#5e3a22"/>
+  <rect x="40" y="420" width="300" height="66" fill="#4b2e1b"/><rect x="40" y="394" width="294" height="34" rx="8" fill="#d8d0bc"/>
+  <path d="M130 388h208v70q-104 12-208 0z" fill="#7a2f2f"/><path d="M130 410h208M130 432h208" stroke="#a8513d" stroke-width="5"/><path d="M130 388v70" stroke="#5c2020" stroke-width="3"/>
+  <rect x="330" y="420" width="14" height="96" fill="#3c2415"/><rect x="40" y="486" width="300" height="30" fill="#150c06"/>`;
+  if(!F.can)s+=`<g opacity=".85"><rect x="240" y="492" width="26" height="20" fill="#59646c"/><path d="M262 496l14-8" stroke="#59646c" stroke-width="3"/></g>`;
+  if(!F.note)s+=`<ellipse cx="90" cy="398" rx="46" ry="17" fill="#eee8d9"/><path d="M58 395q30-8 64 0" stroke="#c9c1ad" stroke-width="2" fill="none"/>`;
+  else s+=`<ellipse cx="96" cy="388" rx="46" ry="15" fill="#eee8d9" transform="rotate(-6 96 388)"/>`;
+  // nightstand + photo
+  s+=`<rect x="352" y="428" width="70" height="90" rx="3" fill="#5a3a24"/><rect x="360" y="446" width="54" height="26" rx="2" fill="#4a2f1d"/><circle cx="387" cy="459" r="3" fill="#c9a45a"/>
+  <rect x="366" y="374" width="42" height="54" rx="2" fill="url(#gBrass)"/><rect x="372" y="380" width="30" height="42" fill="#a88b62"/><ellipse cx="387" cy="396" rx="7" ry="9" fill="#5b4630"/><path d="M375 422q12-22 24 0z" fill="#5b4630"/>`;
+  // desk
+  s+=`<rect x="440" y="416" width="206" height="16" rx="3" fill="#6b4329"/><rect x="452" y="432" width="182" height="86" fill="#5a3721"/><rect x="452" y="432" width="182" height="6" fill="#3d2415"/>
+  <rect x="496" y="446" width="94" height="34" rx="3" fill="${F.drawer?'#2a170c':'#6b4329'}" stroke="#3d2415" stroke-width="2"/>`;
+  s+=F.drawer?`<rect x="496" y="478" width="94" height="10" fill="#7a4d30"/>`:`<rect x="533" y="452" width="20" height="22" rx="3" fill="url(#gBrass)"/><circle cx="543" cy="460" r="2" fill="#3a2a10"/><circle cx="543" cy="467" r="2" fill="#3a2a10"/>`;
+  s+=`<rect x="604" y="384" width="12" height="32" rx="2" fill="#efe6cf"/><path d="M610 368q7 10 0 18q-7-8 0-18z" fill="#ffd27a" class="flicker"/><rect x="598" y="412" width="24" height="5" rx="2" fill="url(#gBrass)"/>
+  <rect x="470" y="402" width="16" height="14" rx="3" fill="#1b1b24"/><path d="M482 404l26-34" stroke="#e8e0cc" stroke-width="2"/>`;
+  // painting / safe
+  if(!F.painting){
+    s+=`<g transform="rotate(${F.paintSeen?-3:-1.5} 545 180)"><rect x="462" y="110" width="166" height="128" fill="url(#gBrass)"/><rect x="472" y="120" width="146" height="108" fill="#2d4652"/><rect x="472" y="185" width="146" height="43" fill="#1a2f38"/>${shipMini(546,192,.55)}
+    ${['#c8372d','#eee6d3','#e0a92c','#1f8a86'].map((c,i)=>`<rect x="547" y="${144+i*8}" width="10" height="6" fill="${c}"/>`).join('')}</g>`;
+  }else{
+    s+=`<rect x="498" y="132" width="96" height="84" rx="4" fill="#1e2428"/><rect x="506" y="140" width="80" height="68" rx="3" fill="${F.safe?'#0b0d0f':'#3b444b'}" stroke="#5b666e" stroke-width="2"/>`;
+    s+=F.safe?(F.key?'':`<path d="M530 186h22M546 186v5" stroke="#d9b04a" stroke-width="4"/><circle cx="526" cy="186" r="5" fill="none" stroke="#d9b04a" stroke-width="3"/>`):['#c8372d','#e0a92c','#1f8a86','#eee6d3'].map((c,i)=>`<circle cx="${520+i*18}" cy="174" r="6" fill="${c}" stroke="#222" stroke-width="1.5"/>`).join('');
+    s+=`<g transform="rotate(-12 690 300)"><rect x="640" y="250" width="110" height="86" fill="url(#gBrass)" opacity=".9"/><rect x="647" y="257" width="96" height="72" fill="#2d4652"/></g>`;
+  }
+  // fireplace
+  s+=`<rect x="672" y="250" width="164" height="268" fill="#4d4740"/>`;
+  seed=3;for(let y=262;y<510;y+=26)for(let x=672+(y%52?0:20);x<836;x+=40)s+=`<rect x="${x+2}" y="${y}" width="36" height="22" rx="3" fill="#5c554d" opacity="${(.5+rnd()*.5).toFixed(2)}"/>`;
+  s+=`<path d="M700 518V368q54-46 108 0v150z" fill="#0e0b09"/><path d="M712 518q20-14 44-4q24-10 40 4z" fill="#3a332e"/><circle cx="736" cy="508" r="3" fill="#c25a2a" class="flicker"/><circle cx="770" cy="510" r="2" fill="#c25a2a" class="flicker"/>
+  <rect x="660" y="236" width="188" height="18" rx="3" fill="#6b4329"/>`;
+  if(!F.lantern)s+=`<g><path d="M738 190h22l4 10h-30z" fill="#a98a3c"/><rect x="734" y="200" width="30" height="30" rx="4" fill="#2a3b44" stroke="#c9a45a" stroke-width="3"/><rect x="732" y="229" width="34" height="7" rx="2" fill="#a98a3c"/><path d="M742 190q7-12 14 0" stroke="#c9a45a" stroke-width="3" fill="none"/></g>`;
+  s+=`<rect x="800" y="210" width="26" height="26" rx="3" fill="#3a4a3e"/><path d="M806 210v-14h14v14" stroke="#7a8a74" stroke-width="2" fill="none"/>`;
+  // door
+  s+=`<rect x="858" y="160" width="124" height="360" fill="#2a1a10"/><rect x="866" y="168" width="${F.door?60:108}" height="350" fill="#5e3b23"/>`;
+  if(!F.door){for(let x=866;x<974;x+=27)s+=`<rect x="${x}" y="168" width="2" height="350" fill="#3a2414"/>`;s+=`<rect x="866" y="210" width="108" height="10" fill="#2b2b2b"/><rect x="866" y="450" width="108" height="10" fill="#2b2b2b"/><rect x="884" y="320" width="22" height="40" rx="3" fill="url(#gBrass)"/><path d="M895 334v12" stroke="#1a1208" stroke-width="4" stroke-linecap="round"/>`}
+  else s+=`<rect x="926" y="168" width="48" height="350" fill="#151b20"/><rect x="926" y="168" width="48" height="350" fill="url(#gGlow)" opacity=".2"/>`;
+  // rug
+  s+=`<ellipse cx="560" cy="562" rx="250" ry="30" fill="#6b2626"/><ellipse cx="560" cy="562" rx="220" ry="22" fill="none" stroke="#c09a52" stroke-width="3"/><ellipse cx="560" cy="562" rx="150" ry="14" fill="none" stroke="#a8513d" stroke-width="5"/>`;
+  if(F.rug)s+=`<path d="M770 548l40 2l-16 26z" fill="#c9b38a"/><path d="M780 555l14 2M784 562l12 1" stroke="#5a4428" stroke-width="2"/>`;
+  s+=`<rect class="flash" width="1000" height="600" fill="#cfe4ff" opacity="0" style="mix-blend-mode:normal"/><rect width="1000" height="600" fill="url(#gVig)" pointer-events="none"/>`;
+  s+=hs('window',64,74,182,222,'Window')+hs('pillow',40,374,110,48,'Pillow')+hs('underbed',150,486,190,34,'Under the bed')+hs('photo',356,368,62,64,'Photo frame')
+   +hs('drawer',490,440,106,48,'Desk drawer')+hs('painting',455,104,180,142,F.painting?'Wall safe':'Painting')+hs('fireplace',690,330,130,180,'Fireplace')
+   +(F.lantern?'':hs('lantern',724,180,52,60,'Lantern'))+hs('door',858,160,124,360,'Door')+hs('rug',700,538,140,50,'Rug corner')+hs('candle',592,360,40,60,'Candle');
+  return s;
+}
+
+function sHall(){
+  const p=power();
+  let s=`<rect width="1000" height="600" fill="url(#pStone)"/><rect width="1000" height="520" fill="url(#gStone)" opacity=".9"/>
+  <rect y="516" width="1000" height="84" fill="#23282d"/>`;
+  for(let x=-40;x<1000;x+=120)s+=`<path d="M${x} 600l40-84" stroke="#171b1f" stroke-width="3"/>`;
+  s+=`<path d="M0 548h1000" stroke="#171b1f" stroke-width="3"/>`;
+  if(p)s+=`<circle cx="500" cy="80" r="300" fill="url(#gGlow)" opacity=".5"/>`;
+  // front door
+  s+=`<path d="M26 520V220Q108 112 190 220V520Z" fill="#1a1410"/><path d="M36 520V224Q108 128 180 224V520Z" fill="#3d2b1d"/>`;
+  for(let x=54;x<180;x+=24){const t=(x-36)/144,y=Math.round(226-192*t*(1-t));s+=`<rect x="${x}" y="${y}" width="2" height="${520-y}" fill="#2a1c12"/>`}
+  s+=`<rect x="36" y="250" width="144" height="12" fill="#2c2c2c"/><rect x="36" y="440" width="144" height="12" fill="#2c2c2c"/>${[60,100,140].map(x=>`<circle cx="${x}" cy="256" r="3" fill="#555"/><circle cx="${x}" cy="446" r="3" fill="#555"/>`).join('')}
+  <rect x="136" y="320" width="38" height="70" rx="4" fill="url(#gBrass)"/>${[0,1,2,3].map(i=>`<rect x="142" y="${326+i*14}" width="26" height="10" rx="2" fill="#2a1d0c"/>`).join('')}`;
+  // cottage door
+  s+=`<rect x="206" y="270" width="100" height="250" fill="#1a1410"/><rect x="212" y="276" width="88" height="244" fill="#2a1a10"/><rect x="212" y="276" width="88" height="244" fill="url(#gGlow)" opacity=".5"/><path d="M212 276l-26 10v234l26-0z" fill="#5e3b23"/>`;
+  // coat rack
+  s+=`<rect x="352" y="228" width="8" height="292" fill="#4b2e1b"/><rect x="330" y="512" width="52" height="8" rx="3" fill="#4b2e1b"/><path d="M340 240h32" stroke="#4b2e1b" stroke-width="6"/>
+  <path d="M356 248q-34 8-36 60l-8 150h${F.fuse?'88':'88'}l-8-150q-2-52-36-60z" fill="#d6a22b"/><path d="M356 250v196" stroke="#a87c17" stroke-width="3"/><path d="M322 360h22M368 360h22" stroke="#a87c17" stroke-width="5"/>
+  <path d="M330 228q26-40 52 0z" fill="#c8941f"/><rect x="322" y="224" width="68" height="8" rx="4" fill="#a87c17"/>`;
+  // stairs + gate
+  s+=`<rect x="420" y="120" width="210" height="400" fill="#13181c"/>`;
+  for(let i=0;i<9;i++)s+=`<path d="M${430+i*20} ${510-i*42}h${110-i*4}l14 -12h-${110-i*4}z" fill="#4a535b"/><path d="M${430+i*20} ${510-i*42}h${110-i*4}v8h-${110-i*4}z" fill="#2b3238"/>`;
+  s+=`<path d="M560 140q50 120 0 380" stroke="#566069" stroke-width="5" fill="none"/>`;
+  if(F.gate)s+=`<g>${[0,1,2,3,4].map(i=>`<rect x="${410+i*7}" y="130" width="4" height="390" fill="#1f2429"/>`).join('')}<rect x="408" y="130" width="40" height="8" fill="#1f2429"/><rect x="408" y="500" width="40" height="8" fill="#1f2429"/></g>`;
+  else{for(let x=430;x<630;x+=20)s+=`<rect x="${x}" y="126" width="5" height="394" fill="#262c31"/><circle cx="${x+2.5}" cy="124" r="5" fill="#262c31"/>`;s+=`<rect x="424" y="170" width="208" height="8" fill="#262c31"/><rect x="424" y="470" width="208" height="8" fill="#262c31"/>`}
+  s+=`<rect x="636" y="290" width="26" height="48" rx="3" fill="#59646c"/><circle cx="649" cy="304" r="6" fill="${p?'#5fe08e':'#e0443a'}" ${p?'':'class="blink"'}/><rect x="642" y="318" width="14" height="12" fill="#3a4248"/>`;
+  // sconce
+  s+=`<path d="M682 150h24l-4 18h-16z" fill="#59646c"/><circle cx="694" cy="146" r="10" fill="${p?'#ffe29a':'#4a5056'}"/>${p?'<circle cx="694" cy="146" r="60" fill="url(#gGlow)"/>':''}`;
+  // fuse box
+  s+=`<rect x="680" y="200" width="104" height="134" rx="5" fill="#69757e"/><rect x="688" y="208" width="88" height="118" rx="3" fill="#7d8992" stroke="#4d575e" stroke-width="2"/><rect x="706" y="222" width="52" height="16" rx="2" fill="#e9e1c8"/><text x="732" y="234" font-size="12" text-anchor="middle" font-family="Alegreya Sans" font-weight="700" fill="#2b2214">MAINS</text>
+  <path d="M716 260l14 0l-8 16h12l-18 26l6-20h-12z" fill="#f2b84b"/><circle cx="764" cy="314" r="4" fill="${p?'#5fe08e':F.fuseIn?'#f2b84b':'#555'}"/>`;
+  // cellar
+  s+=`<path d="M826 520V330q72-64 144 0v190z" fill="#0d0f11"/><path d="M836 520V334q62-52 124 0v186z" fill="#050607"/>`;
+  for(let i=0;i<5;i++)s+=`<rect x="${850+i*8}" y="${400+i*24}" width="${96-i*16}" height="6" fill="#20262b" opacity="${1-i*.17}"/>`;
+  s+=`<rect class="flash" width="1000" height="600" fill="#cfe4ff" opacity="0"/><rect width="1000" height="600" fill="url(#gVig)" pointer-events="none"/>`;
+  s+=hs('frontdoor',26,140,168,380,'Front door')+hs('toCottage',186,270,124,250,"Door to the keeper's cottage")+hs('coat',310,220,92,250,'Oilskin coat')
+   +hs('gate',416,116,252,404,'Stair gate')+hs('fusebox',672,192,120,150,'Fuse box')+hs('toCellar',820,300,156,220,'Cellar steps');
+  return s;
+}
+
+function sCellar(){
+  if(!has('lanternLit')){
+    return `<rect width="1000" height="600" fill="#020203"/><g opacity=".35"><path d="M840 40l140 0v40h-30v40h-30v40h-30v40h-30v40h-30z" fill="#1a1a1a"/></g>
+    <circle cx="900" cy="60" r="140" fill="url(#gGlow)" opacity=".12"/>`+hs('dark',100,120,640,420,'Darkness')+hs('toHall',820,20,170,280,'Steps back up');
+  }
+  let s=`<rect width="1000" height="600" fill="url(#pCellar)"/><rect y="500" width="1000" height="100" fill="#15110d"/>
+  <path d="M0 500h1000" stroke="#0c0a08" stroke-width="4"/><rect width="1000" height="600" fill="url(#gLantern)"/>`;
+  // stairs
+  for(let i=0;i<7;i++)s+=`<rect x="${840+i*0}" y="${40+i*38}" width="${150-i*0}" height="10" fill="#3a3027"/><rect x="${840}" y="${50+i*38}" width="150" height="28" fill="#211b15"/>`;
+  s+=`<path d="M830 30v280" stroke="#4b2e1b" stroke-width="8"/>`;
+  // pipes
+  s+=`<path d="M0 90h820" stroke="#3b3128" stroke-width="12"/><path d="M0 90h820" stroke="#5a4a3b" stroke-width="3"/><circle cx="300" cy="90" r="11" fill="#5a4a3b"/>`;
+  // generator
+  const gc=F.genOn?'shake':'';
+  s+=`<g class="${gc}"><rect x="56" y="470" width="320" height="26" rx="3" fill="#2a2620"/><rect x="150" y="330" width="200" height="140" rx="8" fill="#3d5a3a"/><rect x="150" y="330" width="200" height="16" fill="#4c6e48"/>
+  <rect x="190" y="280" width="140" height="44" rx="14" fill="#9b2b22"/><rect x="200" y="286" width="60" height="10" rx="4" fill="#c2473a"/><rect x="292" y="272" width="16" height="10" fill="#555"/>
+  ${[0,1,2,3,4,5].map(i=>`<rect x="${166+i*28}" y="360" width="16" height="70" rx="4" fill="#2f472c"/>`).join('')}
+  <circle cx="110" cy="400" r="62" fill="#26241f" stroke="#3a3630" stroke-width="10"/>${[0,1,2,3,4,5].map(i=>`<path d="M110 400l${(56*Math.cos(i*1.047)).toFixed(0)} ${(56*Math.sin(i*1.047)).toFixed(0)}" stroke="#3a3630" stroke-width="7"/>`).join('')}<circle cx="110" cy="400" r="12" fill="#5a554c"/>
+  <rect x="356" y="380" width="20" height="40" rx="3" fill="#b5a57d"/><path d="M330 330v-140h-40" stroke="#2a2620" stroke-width="14" fill="none"/></g>`;
+  if(F.genOn)s+=`<circle cx="290" cy="190" r="14" fill="#7d7a74" class="puff"/><circle cx="290" cy="190" r="12" fill="#6f6c66" class="puff" style="animation-delay:1.1s"/><circle cx="200" cy="320" r="5" fill="#5fe08e"/>`;
+  else s+=`<circle cx="200" cy="320" r="5" fill="#3a3a3a"/>`;
+  // drum
+  s+=`<rect x="420" y="336" width="120" height="164" fill="#24467a"/><ellipse cx="480" cy="336" rx="60" ry="14" fill="#3a5f97"/><rect x="420" y="380" width="120" height="7" fill="#1b355c"/><rect x="420" y="450" width="120" height="7" fill="#1b355c"/>
+  <text x="480" y="424" font-size="18" text-anchor="middle" font-family="IM Fell English SC" fill="#e9e1c8">LAMP OIL</text>
+  <rect x="470" y="462" width="20" height="12" fill="url(#gBrass)"/><path d="M480 474v10" stroke="url(#gBrass)" stroke-width="6"/><ellipse cx="490" cy="516" rx="26" ry="5" fill="#d9a43a" opacity=".35"/>`;
+  // workbench + pegboard
+  s+=`<rect x="630" y="190" width="200" height="150" rx="4" fill="#6b5435"/>`;
+  for(let x=644;x<830;x+=18)for(let y=204;y<336;y+=18)s+=`<circle cx="${x}" cy="${y}" r="2" fill="#3f3220"/>`;
+  s+=`<path d="M660 220v60M650 220h20" stroke="#9aa4ab" stroke-width="6" stroke-linecap="round"/><path d="M700 230q12-14 24 0l-8 46h-8z" fill="#9aa4ab"/><rect x="780" y="210" width="10" height="70" rx="3" fill="#5b3a22"/><rect x="774" y="204" width="22" height="14" rx="2" fill="#9aa4ab"/>`;
+  if(!F.crank)s+=`<g><path d="M742 300V240h40" stroke="#b8c1c7" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="776" y="232" width="16" height="16" fill="#7c868d"/><rect x="734" y="292" width="16" height="22" rx="5" fill="#5b3a22"/></g>`;
+  else s+=`<path d="M742 300V240h40" stroke="#3f3220" stroke-width="5" fill="none" stroke-dasharray="4 4"/>`;
+  s+=`<rect x="600" y="378" width="250" height="18" rx="3" fill="#5a4129"/><rect x="612" y="396" width="14" height="104" fill="#3f2d1c"/><rect x="822" y="396" width="14" height="104" fill="#3f2d1c"/>
+  <rect x="640" y="356" width="40" height="22" fill="#4b5359"/><rect x="700" y="364" width="80" height="14" rx="2" fill="#7a3b2a"/><circle cx="810" cy="368" r="10" fill="#c9a45a"/><rect x="630" y="440" width="190" height="10" fill="#3f2d1c"/>
+  <rect width="1000" height="600" fill="url(#gVig)" pointer-events="none"/>`;
+  s+=hs('generator',50,270,340,232,'Generator')+hs('drum',412,318,138,200,'Oil drum')+hs('pegboard',626,184,210,160,'Pegboard')+hs('bench',596,350,260,150,'Workbench')+hs('toHall',830,20,165,300,'Steps back up');
+  return s;
+}
+
+function sLamp(){
+  const lit=F.lampLit,on=lit&&F.wound;
+  let s=`<rect width="1000" height="600" fill="url(#gStorm)"/>`;
+  seed=21;for(let i=0;i<7;i++)s+=`<ellipse cx="${(rnd()*1000).toFixed(0)}" cy="${(30+rnd()*150).toFixed(0)}" rx="${(120+rnd()*160).toFixed(0)}" ry="${(18+rnd()*20).toFixed(0)}" fill="#24394a" opacity=".55"/>`;
+  s+=`<rect y="320" width="1000" height="140" fill="url(#gSea)"/>`;
+  for(let i=0;i<14;i++)s+=`<path d="M${(rnd()*1000).toFixed(0)} ${(340+rnd()*100).toFixed(0)}q14-6 28 0" stroke="#4d7f8d" stroke-width="2" fill="none" opacity=".5"/>`;
+  s+=`<path d="M650 336l20-14l14 10l18-18l20 16l16-8l24 14z" fill="#0a1318"/><path d="M60 344l24-12l20 8l16-6l30 10z" fill="#0b151b"/>`;
+  s+=`<g class="rain">${rainLines(0,0,1000,440,70,'#a9cddc')}</g>`;
+  if(on)s+=`<g class="beam"><path d="M500 250L1300 150V350Z" fill="url(#gBeam)"/><path d="M500 250L-300 150V350Z" fill="url(#gBeam)" transform="rotate(180 500 250) scale(1 1)" opacity=".5"/></g>`;
+  if(on)s+=`${shipMini(880,332,.45)}<circle cx="880" cy="300" r="5" fill="#fff3c4" class="blink"/><circle cx="880" cy="300" r="22" fill="url(#gGlow)" class="blink"/>`;
+  s+=`<rect class="flash" width="1000" height="460" fill="#dfefff"/>`;
+  [0,170,340,646,816,986].forEach(x=>s+=`<rect x="${x}" y="0" width="14" height="460" fill="#161c21"/>`);
+  s+=`<rect y="80" width="1000" height="10" fill="#161c21"/>`;
+  // parapet + floor
+  s+=`<rect y="440" width="1000" height="80" fill="#2a3138"/>${Array.from({length:25},(_,i)=>`<circle cx="${20+i*40}" cy="452" r="3" fill="#495159"/>`).join('')}<rect y="520" width="1000" height="80" fill="url(#pGrate)"/>`;
+  // hatch
+  s+=`<rect x="236" y="528" width="160" height="66" rx="4" fill="#07090b"/><path d="M262 528v66M370 528v66" stroke="#3b444b" stroke-width="6"/>${[0,1,2].map(i=>`<path d="M262 ${546+i*18}h108" stroke="#3b444b" stroke-width="5"/>`).join('')}`;
+  // pedestal + lens
+  if(lit)s+=`<circle cx="500" cy="250" r="${on?260:180}" fill="url(#gGlow)" class="flicker"/>`;
+  s+=`<rect x="420" y="480" width="160" height="22" rx="3" fill="#3b444b"/><path d="M446 380h108l12 100h-132z" fill="#4c555d"/>
+  <rect x="452" y="392" width="96" height="44" rx="6" fill="url(#gBrass)"/><rect x="462" y="402" width="76" height="8" rx="3" fill="#2a1d0c"/><rect x="462" y="402" width="${F.lampOil?76:6}" height="8" rx="3" fill="#d9a43a"/><text x="500" y="428" font-size="12" text-anchor="middle" font-family="Alegreya Sans" font-weight="700" fill="#3a2a10">OIL</text>`;
+  s+=`<path d="M400 380V170q100-90 200 0v210z" fill="url(#gGlass)" stroke="url(#gBrass)" stroke-width="6"/>`;
+  for(let i=0;i<9;i++)s+=`<path d="M402 ${190+i*22}q98 ${i<4?-14:14} 196 0" stroke="#e8fbff" stroke-opacity=".35" stroke-width="2" fill="none"/>`;
+  s+=`<circle cx="500" cy="250" r="46" fill="${lit?'#fff1c2':'#9fc4c7'}" fill-opacity="${lit?.9:.35}" stroke="#d7f0ee" stroke-opacity=".6" stroke-width="2"/><circle cx="500" cy="250" r="30" fill="none" stroke="#e8fbff" stroke-opacity=".5" stroke-width="2"/><circle cx="500" cy="250" r="14" fill="${lit?'#ffffff':'#2a3d44'}"/>`;
+  if(lit)s+=`<path d="M500 236q9 12 0 24q-9-12 0-24z" fill="#ffb347" class="flicker"/>`;
+  s+=`<rect x="490" y="372" width="20" height="10" fill="#3b444b"/>`;
+  // clockwork
+  s+=`<rect x="650" y="390" width="130" height="92" rx="6" fill="#3e464d" stroke="#59646c" stroke-width="3"/><circle cx="690" cy="436" r="24" fill="none" stroke="url(#gBrass)" stroke-width="8" stroke-dasharray="6 5" class="${on?'beam':''}" style="transform-origin:690px 436px"/><circle cx="740" cy="424" r="14" fill="none" stroke="url(#gBrass)" stroke-width="6" stroke-dasharray="4 4"/>
+  <rect x="${F.wound?738:744}" y="448" width="${F.wound?14:10}" height="${F.wound?14:10}" fill="${F.wound?'#7c868d':'#111'}"/>${F.wound?'<path d="M745 455h24v-28" stroke="#b8c1c7" stroke-width="5" fill="none" stroke-linecap="round"/>':''}`;
+  // morse card
+  if(!F.card)s+=`<g transform="rotate(-4 120 470)"><rect x="70" y="448" width="100" height="62" rx="2" fill="#efe6cf"/><circle cx="120" cy="452" r="4" fill="#c8372d"/><path d="M80 466h4M88 466h12M80 478h12M104 478h4M112 478h4M80 490h4M88 490h4M96 490h12" stroke="#2b2214" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  s+=`<rect width="1000" height="600" fill="url(#gVig)" pointer-events="none"/>`;
+  s+=hs('sea',660,240,330,170,'Seaward window')+hs('lens',396,110,208,272,'Great lens')+hs('reservoir',440,384,120,56,'Oil reservoir')+hs('clockwork',644,384,142,104,'Clockwork')
+   +(F.card?'':hs('card',60,436,124,84,'Pinned card'))+hs('toHall',226,520,180,78,'Hatch down')+hs('sky',20,100,330,220,'Glass and storm');
+  return s;
+}
+
+/* ---------- UI render ---------- */
+function render(){
+  const svg=$('#scene');
+  const fn={cottage:sCottage,hall:sHall,cellar:sCellar,lamp:sLamp}[S.room];
+  svg.innerHTML=DEFS+fn();
+  svg.setAttribute('aria-label',ROOMS[S.room]);
+  $('#stage').classList.toggle('sel-mode',!!S.sel);
+  $('#rooms').innerHTML=`<span class="lab">Rooms</span>`+Object.keys(ROOMS).filter(r=>S.visited.includes(r)).map(r=>`<button class="chip" data-room="${r}" aria-current="${S.room===r}">${ROOMS[r]}</button>`).join('');
+  const slots=[...S.inv];while(slots.length<8)slots.push(null);
+  $('#slots').innerHTML=slots.map(k=>k?`<button class="slot${S.sel===k?' on':''}${S.newItem===k?' newi':''}" data-item="${k}" aria-label="${I[k].n}" title="${I[k].n}">${icon(k)}</button>`:`<div class="slot empty"></div>`).join('');
+  S.newItem=null;
+  $('#selinfo').innerHTML=S.sel?`<span><b>${I[S.sel].n}</b> in hand. Tap something to use it on, or another item to combine.</span><button class="btn sm" id="bExam">Examine</button><button class="btn sm" id="bDrop">Put away</button>`:`<span>Tap an item to hold it. Tap something in the room to look, take or use.</span>`;
+  $('#hintc').textContent=S.hints+(S.hints===1?' hint':' hints');
+  sndIcon();save();
+}
+let msgT;
+function centerStage(){const st=$('#stage');st.scrollLeft=(st.scrollWidth-st.clientWidth)/2}
+['touchstart','wheel'].forEach(ev=>$('#stage').addEventListener(ev,()=>{const p=$('#pan');if(p)p.style.opacity=0},{passive:true}));
+function say(t){const m=$('#msg');m.innerHTML=t;m.classList.remove('new');void m.offsetWidth;m.classList.add('new')}
+function go(r){
+  if(r===S.room)return;
+  if(r==='lamp'&&!F.gate){say('The gate at the foot of the stairs is locked.');return}
+  if(r==='hall'&&!F.door){say('The door is locked.');return}
+  S.room=r;if(!S.visited.includes(r))S.visited.push(r);sfx('step');mix();render();centerStage();
+  const intro={hall:'The base of the tower. Stone walls sweat in the damp, and the spiral stairs climb into the dark behind an iron gate.',
+    cellar:has('lanternLit')?'Your lantern pushes back the dark. A generator, an oil drum, a workbench. It smells of diesel and brine.':'Pitch black. You can hear water dripping somewhere below. You won\'t find anything down here without light.',
+    lamp:F.lampLit?(F.wound?'The great lens turns, throwing its beam across the water.':'The lamp burns, but the lens sits still.'):'The lamp room. Rain hammers the glass on every side. Out on the water, a ship\'s lights drift toward the rocks.',
+    cottage:"The keeper's cottage. The candle on the desk is the only warm thing here."}[r];
+  say(intro);
+}
+
+/* ---------- hotspot logic ---------- */
+function look(id){
+  sfx('tap');
+  switch(id){
+  case 'window':return say('Black water and white spray. Up the hill, the lighthouse tower stands dark. It should be lit on a night like this.');
+  case 'candle':return say('A stub of candle, burning low. Someone lit it not long ago.');
+  case 'pillow':if(!F.note){F.note=1;give('note');render();return say('Under the pillow, a folded note. You tuck it into your satchel. <em>Select it and tap Examine to read.</em>')}return say('Just a pillow now. Still faintly warm.');
+  case 'underbed':if(!F.can){F.can=1;give('canEmpty');render();return say('You reach into the dust under the bed and pull out an <em>empty oil can</em>.')}return say('Dust, a lost button, nothing else.');
+  case 'photo':return openPhoto();
+  case 'drawer':if(F.drawer)return say('The drawer is open and empty now.');return openKeypad();
+  case 'painting':if(F.painting){if(F.safe){if(!F.key){F.key=1;give('key');render();return say('Inside the safe: a heavy <em>brass key</em> stamped COTTAGE.')}return say('The safe is empty.')}return openSafe()}return openPainting();
+  case 'lantern':F.lantern=1;give('lantern');render();return say('You lift the <em>storm lantern</em> off the mantel. Full of paraffin, but unlit.');
+  case 'fireplace':return say('Cold ash and a couple of dying embers. Too far gone to light anything from.');
+  case 'rug':if(!F.rug){F.rug=1;render();sfx('click');return say('You flip the curled corner of the rug. Scratched into the boards beneath: <em>"Flags read from the deck up."</em>')}return say('Scratched into the floorboards: <em>"Flags read from the deck up."</em>');
+  case 'door':if(F.door){go('hall');return}return say('Locked tight. The keyhole is on this side, so somebody expected a key to turn up in here.');
+  case 'toCottage':return go('cottage');
+  case 'toCellar':return go('cellar');
+  case 'toHall':return go('hall');
+  case 'coat':if(!F.fuse){F.fuse=1;give('fuse');render();return say("The keeper's oilskin. In the pocket, wrapped in a handkerchief: a <em>30A fuse</em>.")}return say('The pockets are empty now. It smells of tar and the sea.');
+  case 'fusebox':return openFuse();
+  case 'gate':gateCheck();if(F.gate){go('lamp');return}return say(power()?'':'An iron gate with an electric lock. The light on it glows red. <em>No power.</em>');
+  case 'frontdoor':return openDoor();
+  case 'dark':return say('You stumble into something hard and cold. It\'s hopeless without a light.');
+  case 'generator':return openGen();
+  case 'drum':return say('A drum of lamp oil with a brass tap at the bottom. You\'d need something to fill.');
+  case 'pegboard':if(!F.crank){F.crank=1;give('crank');render();return say('Among the outlines of missing tools, one is still on its hooks: a <em>winding crank</em>. You take it.')}return say('Painted outlines of tools long gone.');
+  case 'bench':return say('A vice, a few rusty files, an old tin of tobacco. Nothing useful.');
+  case 'card':F.card=1;give('card');render();return say('You unpin the <em>Morse card</em>. It\'s a signalling chart.');
+  case 'reservoir':return say(F.lampOil?'The reservoir is full of oil.':'The lamp\'s oil reservoir. The gauge reads empty.');
+  case 'lens':return say(F.lampLit?(F.wound?'The lens turns slowly, a great eye of glass and fire.':'The lamp burns inside the lens, but the lens isn\'t turning. A steady light could be mistaken for a house.'):'A great beehive of prisms. The wick inside is dry and unlit.');
+  case 'clockwork':return say(F.wound?'The clockwork ticks away, turning the lens.':'The clockwork that turns the lens. A square socket for a crank, and no crank.');
+  case 'sea':if(F.lampLit&&F.wound)return openShip();return say(F.lampLit?'The ship is still on course for the rocks. They need to see a turning light, not a steady one.':'A ship\'s lights, drifting toward Gullrock rocks. They can\'t see the danger in this dark.');
+  case 'sky':return say('Rain sheets down the glass. The wind makes the whole tower hum.');
+  }
+}
+function useOn(it,id){
+  const ok=()=>{S.sel=null;render()};
+  if(id==='door'&&it==='key'){F.door=1;take('key');sfx('unlock');ok();return say('The brass key turns with a heavy clunk. The door swings open onto the tower hall.')}
+  if(id==='fusebox'&&it==='fuse'){F.fuseIn=1;take('fuse');sfx('click');ok();openFuse();return}
+  if(id==='drum'&&it==='canEmpty'){take('canEmpty');give('canFull');sfx('pour');ok();return say('You hold the can under the tap. Golden oil glugs in. <em>Oil can (full)</em>.')}
+  if(id==='drum'&&it==='canFull')return say('The can is already full.');
+  if((id==='reservoir'||id==='lens')&&it==='canFull'){F.lampOil=1;take('canFull');sfx('pour');ok();return say('You pour the oil into the reservoir. The gauge climbs to full.')}
+  if((id==='lens'||id==='reservoir')&&(it==='matches'||it==='lanternLit')){
+    if(!F.lampOil){sfx('bad');return say('You hold the flame to the wick, but it\'s bone dry. The lamp needs oil first.')}
+    if(F.lampLit)return say('The lamp is already burning.');
+    F.lampLit=1;sfx('strike');ok();checkBeam();return say('The wick takes the flame. Light floods through the prisms, gold and blinding.'+(F.wound?'':' <em>But the lens isn\'t turning.</em>'))}
+  if(id==='clockwork'&&it==='crank'){F.wound=1;take('crank');sfx('click');ok();checkBeam();return say(F.lampLit?'You wind the clockwork. With a groan, the lens begins to turn.':'You wind the clockwork and the lens begins to turn. Now it just needs a flame.')}
+  if(id==='toCellar'&&it==='lanternLit')return go('cellar');
+  if(id==='dark'&&it==='lanternLit'){render();return}
+  if(id==='fireplace'&&(it==='matches'))return say('There\'s no wood left to burn.');
+  if(id==='gate'&&it==='crank')return say('You try to lever the gate. It doesn\'t budge. The lock is electric.');
+  sfx('bad');say(`The ${I[it].n.toLowerCase()} doesn't do anything there.`);
+}
+function checkBeam(){if(F.lampLit&&F.wound){render();setTimeout(()=>{sfx('horn');say('The beam sweeps out over the water. Far off, a ship\'s horn answers, and her lights swing away from the rocks. <em>A lamp on her mast begins to blink.</em>')},900)}}
+function combine(a,b){
+  const pair=[a,b].sort().join('+');
+  if(pair==='lantern+matches'){take('lantern');give('lanternLit');sfx('strike');S.sel=null;render();if(S.room==='cellar')render();return say('You strike a match and light the wick. A warm glow fills the lantern. <em>Lit lantern</em>.')}
+  if(pair==='lanternLit+matches')return say('It\'s already lit.');
+  sfx('bad');say('Those don\'t go together.');
+}
+function gateCheck(){if(power()&&!F.gate){F.gate=1;sfx('unlock');setTimeout(()=>say('Somewhere in the hall, a heavy <em>clunk</em>. The stair gate light turns green and the gate swings open.'),400)}}
+
+/* ---------- modal ---------- */
+let onClose=null;
+function modal(html,cls){const c=$('#card');c.innerHTML=`<button class="ib x" id="mx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`+html;$('#modal').hidden=false;$('#mx').onclick=closeM;const f=c.querySelector('button:not(#mx)');(f||$('#mx')).focus({preventScroll:true})}
+function closeM(){$('#modal').hidden=true;if(onClose){const f=onClose;onClose=null;f()}render()}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&S.started)closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&S.started)closeM()});
+const status=(t,c='')=>{const s=$('#mst');if(s){s.textContent=t;s.className='status '+c}};
+
+function openPhoto(){
+  let back=F.photo;
+  const draw=()=>`<h2>Photograph</h2><svg class="fig" viewBox="0 0 400 300">${back?`<rect x="90" y="20" width="220" height="260" fill="#e3d6b4"/><rect x="90" y="20" width="220" height="260" fill="none" stroke="#b9a47a" stroke-width="6"/>
+    <text x="200" y="120" text-anchor="middle" font-family="IM Fell English" font-style="italic" font-size="34" fill="#3a2a14">Margaret</text>
+    <text x="200" y="175" text-anchor="middle" font-family="IM Fell English" font-style="italic" font-size="30" fill="#3a2a14">14 · III · 1871</text>
+    <path d="M140 200q60 14 120 0" stroke="#3a2a14" stroke-width="1.5" fill="none"/><text x="200" y="240" text-anchor="middle" font-family="IM Fell English" font-style="italic" font-size="18" fill="#6b5330">my light ashore</text>`:
+    `<rect x="90" y="20" width="220" height="260" fill="url(#pb)"/><defs><linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7ac80"/><stop offset="1" stop-color="#8d7350"/></linearGradient></defs>
+    <rect x="90" y="20" width="220" height="260" fill="none" stroke="#d9b04a" stroke-width="10"/><ellipse cx="200" cy="130" rx="36" ry="44" fill="#4e3a26"/><path d="M164 112q36-50 72 0q4-40-36-44q-40 4-36 44z" fill="#2f2215"/><path d="M120 280q10-90 80-96q70 6 80 96z" fill="#3a2a1a"/><path d="M186 186l14 22l14-22" fill="#e3d6b4"/>`}</svg>
+    <p>${back?'Faded ink on the back of the photograph.':'A woman with her hair pinned up, smiling at something past the camera.'}</p><div class="row"><button class="btn pri" id="flip">${back?'Turn to the front':'Turn it over'}</button></div>`;
+  const re=()=>{modal(draw());$('#flip').onclick=()=>{back=!back;if(back)F.photo=1;sfx('click');re()}};re();
+}
+function openKeypad(){
+  let code='';
+  const re=()=>{modal(`<h2>Desk drawer</h2><p>A brass combination lock with four digits.</p><div class="screen">${[0,1,2,3].map(i=>`<span>${code[i]??''}</span>`).join('')}</div>
+    <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}<button class="key" data-k="c" aria-label="Clear">⌫</button><button class="key" data-k="0">0</button><button class="key" data-k="e" aria-label="Enter" style="background:linear-gradient(#5a4a1a,#3a2e10)">↵</button></div><div class="status" id="mst"></div>`);
+    $('#card').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+      if(k==='c'){code=code.slice(0,-1);sfx('tap')}else if(k==='e'){return tryC()}else if(code.length<4){code+=k;sfx('tap')}
+      $('#card').querySelectorAll('.screen span').forEach((s,i)=>s.textContent=code[i]??'');if(code.length===4)tryC()})};
+  const tryC=()=>{if(code==='1403'){F.drawer=1;give('matches');give('logbook');sfx('unlock');closeM();say('Click. The drawer slides open: a <em>matchbox</em> and the <em>keeper\'s logbook</em>.')}else{sfx('bad');status(code.length<4?'Four digits.':'The lock doesn\'t budge.','bad');code='';setTimeout(()=>$('#card').querySelectorAll('.screen span').forEach(s=>s.textContent=''),300)}};
+  re();
+}
+const FLAG=[['#c8372d','Red'],['#eee6d3','White'],['#e0a92c','Gold'],['#1f8a86','Teal'],['#1d2c4f','Navy']];
+function openPainting(){
+  F.paintSeen=1;
+  modal(`<h2>The painting</h2><svg class="fig" viewBox="0 0 400 300"><rect width="400" height="300" fill="#8a6526"/><rect x="14" y="14" width="372" height="272" fill="#2d4652"/><rect x="14" y="14" width="372" height="150" fill="#3c5b66"/>
+  <path d="M14 180q60-14 120 0t120 0t132 0V286H14z" fill="#1a2f38"/><path d="M40 210q20-8 40 0M240 230q20-8 40 0M300 200q14-6 28 0" stroke="#6f97a2" stroke-width="2" fill="none"/>
+  <path d="M110 196h190l-30 34H140z" fill="#1c1510"/><path d="M200 196V40" stroke="#1c1510" stroke-width="5"/><path d="M150 196V80" stroke="#1c1510" stroke-width="4"/><path d="M204 52q70 40 0 132z" fill="#d9ccaa"/><path d="M146 92q-50 34 0 96z" fill="#cbbd98"/>
+  <path d="M200 44l-40 0" stroke="#1c1510" stroke-width="2"/>${['#c8372d','#eee6d3','#e0a92c','#1f8a86'].map((c,i)=>`<rect x="164" y="${48+i*24}" width="30" height="18" fill="${c}" stroke="#1c1510" stroke-width="1.5"/>`).join('')}<path d="M168 48v96" stroke="#1c1510" stroke-width="1.5"/>
+  <text x="200" y="168" font-size="10" fill="#e9e1c8" opacity=".0">.</text><rect x="140" y="262" width="120" height="20" rx="2" fill="url(#gBrass)"/><defs><linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0cf7a"/><stop offset="1" stop-color="#8a6526"/></linearGradient></defs>
+  <text x="200" y="277" text-anchor="middle" font-family="IM Fell English SC" font-size="13" fill="#3a2a10">The ▒▒▒▒ · lost 1889</text></svg>
+  <p>A ship in a gale, four signal flags on her halyard. The name on the brass plaque has worn away. The frame sits a little crooked on its hook.</p><div class="row"><button class="btn pri" id="lift">Lift it off the hook</button></div>`);
+  $('#lift').onclick=()=>{F.painting=1;sfx('click');closeM();say('Behind the painting: a small <em>wall safe</em> with four coloured dials.');setTimeout(openSafe,350)};
+}
+function openSafe(){
+  const re=()=>{modal(`<h2>Wall safe</h2><p>Four dials, each painted with signal colours. Tap a dial to turn it.</p><div class="dials">${S.safe.map((v,i)=>`<div class="dial"><button class="swatch" data-d="${i}" style="background:${FLAG[v][0]}" aria-label="Dial ${i+1}: ${FLAG[v][1]}"></button><span>${FLAG[v][1]}</span></div>`).join('')}</div>
+    <div class="row"><button class="btn pri" id="handle">Try the handle</button></div><div class="status" id="mst"></div>`);
+    $('#card').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;S.safe[i]=(S.safe[i]+1)%5;sfx('click');re()});
+    $('#handle').onclick=()=>{if(S.safe.join()==='3,2,1,0'){F.safe=1;sfx('unlock');closeM();look('painting')}else{sfx('bad');status('The handle won\'t turn.','bad')}}};
+  re();
+}
+function openFuse(){
+  const re=()=>{
+    const p=power();
+    modal(`<h2>Mains box</h2>${!F.fuseIn?`<p>The cover swings open. Six breakers, and an empty clip where the main fuse should be. A faded label: <em>30A</em>.</p><svg class="fig" viewBox="0 0 400 120"><rect x="20" y="20" width="360" height="80" rx="6" fill="#1d252c"/><rect x="150" y="44" width="100" height="32" rx="4" fill="none" stroke="#c9a45a" stroke-dasharray="6 5" stroke-width="2"/><text x="200" y="65" text-anchor="middle" font-family="Alegreya Sans" font-size="14" fill="#9fb0b8">empty</text></svg><p class="howto">Hold an item from your satchel, then tap the fuse box in the room to use it.</p>`:
+    `<p>The fuse is seated. Every breaker must be <em>up</em> for power to reach the tower. The old wiring is crossed: each switch you throw also flips its neighbours.</p>
+    <div class="breakers">${S.brk.map((b,i)=>`<div class="brk"><button class="${b?'up':'down'}" data-b="${i}" aria-label="Breaker ${i+1}, ${b?'up':'down'}"><i></i></button>${i+1}</div>`).join('')}</div>
+    <div class="status ${p?'good':''}" id="mst">${p?'Tower gate: powered.':S.brk.every(b=>b)?(F.genOn?'':'All breakers up. Nothing happens. There\'s no current from the generator.'):''}</div>
+    <div class="row"><button class="btn sm" id="breset">Reset breakers</button></div>`}`);
+    $('#card').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b;[i-1,i,i+1].forEach(j=>{if(j>=0&&j<6)S.brk[j]^=1});sfx('click');save();gateCheck();re()});
+    const r=$('#breset');if(r)r.onclick=()=>{S.brk=[0,1,0,0,0,0];sfx('click');re()};
+  };re();
+}
+function openGen(){
+  const g=S.gen;
+  const re=(m='',c='')=>{modal(`<h2>The generator</h2><p>A squat green engine with a red fuel tank. A tag on the flywheel reads <em>LISTER · 1919</em>.</p>
+    <div class="ctrls">
+      <div class="ctrl"><b>Fuel valve</b><span class="st">${g.fuel?'Open':'Shut'}</span><button class="btn sm" data-c="fuel">${g.fuel?'Close it':'Open it'}</button></div>
+      <div class="ctrl"><b>Choke</b><span class="st">${g.choke?'Pulled out':'Pushed in'}</span><button class="btn sm" data-c="choke">${g.choke?'Push in':'Pull out'}</button></div>
+      <div class="ctrl"><b>Primer bulb</b><span class="st">Rubber, cracked with age</span><button class="btn sm" data-c="prime">Squeeze</button></div>
+      <div class="ctrl"><b>Starter cord</b><span class="st">${F.genOn?'Engine running':'Wooden T-handle'}</span><button class="btn sm pri" data-c="pull">Pull hard</button></div>
+    </div><div class="status ${c}" id="mst">${m}</div>`);
+    $('#card').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>act(b.dataset.c))};
+  const act=k=>{
+    if(F.genOn&&k!=='pull'){sfx('bad');return re('Better not touch that while it\'s running.','bad')}
+    if(k==='fuel'){g.fuel^=1;sfx('click');if(!g.fuel)g.prime=0;return re(g.fuel?'You hear fuel trickle into the line.':'Fuel shut off.')}
+    if(k==='choke'){g.choke^=1;sfx('click');return re(g.choke?'Choke out.':'Choke in.')}
+    if(k==='prime'){sfx('squish');if(!g.fuel)return re('The bulb wheezes. Dry as a bone.');g.prime++;return re('Squish. The bulb fills with fuel.')}
+    if(k==='pull'){
+      if(F.genOn)return re('It\'s already running.','good');
+      let m='';
+      if(!g.fuel)m='The flywheel spins and stops. No fuel getting through.';
+      else if(g.prime<3)m='It coughs once and dies. Not enough fuel in the cylinder.';
+      else if(g.prime>3)m='It floods with a wet splutter and dies. The priming will have to start again.';
+      else if(!g.choke)m='It catches for a second, then stalls. Too much air.';
+      if(m){g.prime=0;sfx('cough');return re(m,'bad')}
+      F.genOn=1;sfx('engine');mix();gateCheck();re('The engine catches and roars, then settles into a steady thump. Power!','good');save();
+    }};
+  re();
+}
+function openDoor(){
+  const re=()=>{modal(`<h2>Front door</h2><p>An iron-banded door with a brass word lock: four letter wheels. The keeper's way out, and yours.</p>
+    <div class="dials">${S.door.map((v,i)=>`<div class="dial"><button data-u="${i}" aria-label="Wheel ${i+1} up">▲</button><div class="wheel">${String.fromCharCode(65+v)}</div><button data-dn="${i}" aria-label="Wheel ${i+1} down">▼</button></div>`).join('')}</div>
+    <div class="row"><button class="btn pri" id="turn">Turn the handle</button></div><div class="status" id="mst"></div>`);
+    $('#card').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const i=+b.dataset.u;S.door[i]=(S.door[i]+25)%26;sfx('click');re()});
+    $('#card').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;S.door[i]=(S.door[i]+1)%26;sfx('click');re()});
+    $('#turn').onclick=()=>{const w=S.door.map(v=>String.fromCharCode(65+v)).join('');
+      if(w==='WREN'){if(!(F.lampLit&&F.wound)){sfx('click');return status('The lock clicks free... but you can\'t walk away while that ship is heading for the rocks. Light the lamp first.','bad')}win()}
+      else{sfx('bad');status('The handle won\'t move.','bad')}}};
+  re();
+}
+const LOG=[
+  ['3 Nov','Gale from the south-west. Lit the lamp at dusk as ever. Margaret would have liked this weather. She always did. She said a storm was the sea talking.'],
+  ['9 Nov','The old Lister in the cellar is fussy as a cat. <b>Open the fuel. Choke out. Prime her three times, not two, not four.</b> Then pull the cord like you mean it.'],
+  ['14 Nov','Mains box in the hall tripped again. Old wiring: <b>throw one breaker and it kicks its neighbours too.</b> All six up, and the generator running, or the stair gate stays shut.'],
+  ['20 Nov','For whoever keeps this light after me. <b>Fill the reservoir. Light the wick. Wind the clockwork</b> so the lens turns. A light that does not turn is only a lit window to a sailor.'],
+  ['27 Nov','Set the front door to a word. Not Margaret. The other one I lost, the ship in the painting. The plaque has worn too thin to read, but the sea remembers her name, and on a lit night it will spell it for you.'],
+  ['30 Nov','Someone has been at the cottage. I have hidden the door key behind the ship, where her flags will show you the way. Read them as any sailor would.']];
+function openLog(){let p=0;const re=()=>{modal(`<h2>Keeper's logbook</h2><div class="page"><span class="d">${LOG[p][0]}</span>${LOG[p][1]}</div><div class="row"><button class="btn" id="lp" ${p?'':'disabled'}>Previous</button><span>Page ${p+1} of ${LOG.length}</span><button class="btn" id="ln" ${p<LOG.length-1?'':'disabled'}>Next</button></div>`);$('#lp').onclick=()=>{p--;sfx('click');re()};$('#ln').onclick=()=>{p++;sfx('click');re()}};re()}
+function openNote(){modal(`<h2>Folded note</h2><div class="page">If you are reading this, the storm has taken me too, and you are alone on the rock.<br><br>The ship needs the light. My things are locked away, but <b>the desk drawer knows her birthday: the day, then the month.</b><br><br>Light the lamp. Then go home.<br><span class="d" style="margin-top:10px">T. Halloran, keeper</span></div>`)}
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+function openCard(){modal(`<h2>Morse card</h2><p class="howto">A dot is a short flash. A dash is a long one. A longer dark gap means a new letter.</p><div class="morse">${Object.entries(MORSE).map(([k,v])=>`<div>${k}<span>${v.replace(/\./g,'•').replace(/-/g,'—')}</span></div>`).join('')}</div>`)}
+let shipTimers=[];
+function openShip(){
+  F.ship=1;
+  modal(`<h2>The ship</h2><svg class="fig" viewBox="0 0 400 240"><defs><radialGradient id="sg"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient><linearGradient id="ss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1622"/><stop offset="1" stop-color="#1c3140"/></linearGradient></defs>
+  <rect width="400" height="240" fill="url(#ss)"/><rect y="170" width="400" height="70" fill="#0b1b23"/><path d="M0 180q40-8 80 0t80 0t80 0t80 0t80 0" stroke="#3d6d7a" stroke-width="2" fill="none"/>
+  ${shipMini(200,176,1.1)}<g id="slamp" opacity=".12"><circle cx="202" cy="66" r="44" fill="url(#sg)"/><circle cx="202" cy="66" r="7" fill="#fff"/></g><circle cx="202" cy="66" r="4" fill="#5a5a50"/></svg>
+  <p>A lamp on her mainmast is blinking, over and over.${has('card')?' Your Morse card is below.':' A signalling chart would help. Wasn\'t there one pinned up in here?'}</p>${has('card')?`<div class="morse">${Object.entries(MORSE).map(([k,v])=>`<div>${k}<span>${v.replace(/\./g,'•').replace(/-/g,'—')}</span></div>`).join('')}</div>`:''}`);
+  playShip();onClose=stopShip;
+}
+function stopShip(){shipTimers.forEach(clearTimeout);shipTimers=[]}
+function playShip(){
+  stopShip();const U=260;let t=600;const seq=[];
+  'WREN'.split('').forEach((ch,ci)=>{MORSE[ch].split('').forEach((d,di)=>{seq.push([t,d==='.'?U:U*3]);t+=(d==='.'?U:U*3)+U});t+=U*2});
+  seq.forEach(([at,len])=>{shipTimers.push(setTimeout(()=>{const l=$('#slamp');if(l)l.setAttribute('opacity','1');tone(720,len/1000,'sine',.06)},at));shipTimers.push(setTimeout(()=>{const l=$('#slamp');if(l)l.setAttribute('opacity','.12')},at+len))});
+  shipTimers.push(setTimeout(playShip,t+U*6));
+}
+function examine(k){if(k==='note')return openNote();if(k==='logbook')return openLog();if(k==='card')return openCard();say(`<em>${I[k].n}.</em> ${I[k].d}`)}
+
+/* ---------- hints ---------- */
+const GOALS=[
+ ['note',()=>F.note,['The bed looks recently slept in.','Something might be under the pillow.','Tap the pillow on the bed, then read the note (select it and tap Examine).']],
+ ['photo',()=>F.photo||F.drawer,['The note mentions "her". Who might she be?','There\'s a photograph on the nightstand. Look at the back.','Open the photo on the nightstand and turn it over: 14 · III.']],
+ ['drawer',()=>F.drawer,['The desk drawer has a four-digit lock.','Her birthday, day then month, two digits each. III is Roman for 3.','The drawer code is 1403.']],
+ ['lantern',()=>F.lantern,['You\'ll need light where you\'re going.','Something is sitting on the mantelpiece.','Take the storm lantern from the mantel above the fireplace.']],
+ ['lit',()=>has('lanternLit')||F.lampLit&&!has('lantern'),['That lantern won\'t help while it\'s unlit.','You have something to light it with.','Select the matchbox, then tap the lantern in your satchel.']],
+ ['can',()=>F.can,['Not everything in the cottage is out in the open.','Look under the bed.','Tap the dark space under the bed to find an empty oil can.']],
+ ['safe',()=>F.safe,['The painting over the desk hangs crooked.','Lift the painting. The ship\'s four flags set the safe, but read them in the right order. The rug in front of the fireplace has a curled corner.','Flags read from the deck up: set the dials to Teal, Gold, White, Red.']],
+ ['door',()=>F.door,['That brass key fits something in this room.','The cottage door has a keyhole on your side.','Select the brass key, then tap the door.']],
+ ['fuse',()=>F.fuse,['The hall has a coat hanging up.','Check the pockets of the oilskin coat.','Tap the yellow coat on the rack to find a fuse.']],
+ ['fuseIn',()=>F.fuseIn,['The fuse box is missing something.','Select the fuse, then tap the fuse box.','Hold the 30A fuse and tap the MAINS box on the wall.']],
+ ['brk',()=>S.brk.every(b=>b),['Every breaker must be up. Each one flips its neighbours too.','Try working from the left: get breaker 1 right, then use breaker 2 to fix the next, and so on.',()=>`From where they are now, flip breaker${solveB().length>1?'s':''} ${solveB().map(i=>i+1).join(', ')}.`]],
+ ['cellar',()=>S.visited.includes('cellar')&&has('lanternLit')||F.genOn,['The cellar steps lead into darkness.','Carry a lit lantern down the steps.','With the lit lantern in your satchel, tap the cellar steps in the hall.']],
+ ['fill',()=>has('canFull')||F.lampOil,['The lamp up top will need fuel.','There\'s a drum of lamp oil in the cellar.','Select the empty oil can, then tap the drum.']],
+ ['crank',()=>F.crank,['Some tool outlines on the pegboard aren\'t empty.','Look at the pegboard above the workbench.','Tap the pegboard to take the winding crank.']],
+ ['gen',()=>F.genOn,['The generator has a starting routine. The logbook describes it.','Fuel open, choke out, prime exactly three times, then pull the cord.','Open the fuel, pull the choke out, squeeze the primer exactly 3 times, then pull. If it fails, the priming resets.']],
+ ['gate',()=>F.gate,['The stair gate needs power.','It needs the generator running and all six breakers up.','Run the generator, then make sure all six breakers in the mains box are up.']],
+ ['oil',()=>F.lampOil,['The lamp\'s reservoir is empty.','Use the full oil can on the reservoir under the lens.','Select the oil can and tap the OIL reservoir.']],
+ ['lamp',()=>F.lampLit,['The wick needs a flame.','Your matches or your lit lantern will do.','Select the matchbox and tap the great lens.']],
+ ['wind',()=>F.wound,['A steady light isn\'t enough. The lens must turn.','The clockwork beside the lamp needs a crank.','Select the winding crank and tap the clockwork box.']],
+ ['card',()=>F.card,['Look around the lamp room for something pinned up.','A card is pinned to the parapet, lower left.','Tap the white card to take the Morse card.']],
+ ['ship',()=>F.ship,['The ship is signalling you.','Look out of the seaward window on the right.','Tap the sea on the right to watch the ship\'s lamp.']],
+ ['exit',()=>F.won,['The ship is spelling a word in Morse. Short flash is a dot, long is a dash.','The word has four letters. It\'s also the name worn off the painting\'s plaque.','The word is WREN. Set it on the front door in the tower hall.']]
+];
+function solveB(){let best=null;for(let m=0;m<64;m++){const b=[...S.brk];const ps=[];for(let i=0;i<6;i++)if(m>>i&1){ps.push(i);[i-1,i,i+1].forEach(j=>{if(j>=0&&j<6)b[j]^=1})}if(b.every(x=>x)&&(!best||ps.length<best.length))best=ps}return best||[]}
+function openHint(){
+  const g=GOALS.find(x=>!x[1]());if(!g)return;
+  const id=g[0];if(S.tier[id]==null){S.tier[id]=0;S.hints++}
+  const re=()=>{const n=S.tier[id];modal(`<h2>A nudge</h2><ol class="hintlist">${g[2].slice(0,n+1).map(h=>`<li>${typeof h==='function'?h():h}</li>`).join('')}</ol>
+    <div class="row">${n<2?'<button class="btn pri" id="more">Stronger hint</button>':''}<button class="btn" id="hok">Got it</button></div><p class="howto">Each hint counts against your final rating.</p>`);
+    const m=$('#more');if(m)m.onclick=()=>{S.tier[id]++;S.hints++;sfx('tap');re()};$('#hok').onclick=closeM};
+  re();
+}
+
+/* ---------- win / title ---------- */
+const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+function win(){
+  F.won=1;sfx('unlock');setTimeout(()=>sfx('win'),400);save();
+  const st=S.hints===0&&S.t<1500?3:S.hints<=4?2:1;
+  const rank=['','Lamp trimmer','Assistant keeper','Keeper of Gullrock'][st];
+  modal(`<div class="title-card"><p class="big">Home</p><p class="lede">The door swings out into the wind. Behind you the great lens turns, and out on the water the ship's lights slip safely past the rocks. Her blinking lamp falls still. For a moment, in the beam, you could swear her sails are a hundred years old.</p>
+  <div class="goal"><div class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><b>${rank}</b><br>Time ${fmt(S.t)} · ${S.hints} ${S.hints===1?'hint':'hints'}</div>
+  <div class="row" style="justify-content:flex-start"><button class="btn pri" id="again">Play again</button></div></div>`);
+  $('#mx').remove();$('#again').onclick=()=>{S=fresh();Object.assign(F,{});resetF();S.started=true;closeM();say(INTRO)};
+}
+function resetF(){if(S.f===F)return;for(const k in F)delete F[k];Object.assign(F,S.f);S.f=F}
+const INTRO="You wake in the keeper's cottage on Gullrock. Your clothes are dry, the fire is cold, and the door is locked. Out at sea, a ship is drifting toward the rocks.";
+function title(){
+  const saved=S.started&&!F.won;
+  modal(`<div class="title-card"><p class="big">Gullrock Light</p><p class="lede">The sea threw you onto the rock. Someone carried you up to the keeper's cottage, dried your clothes, and locked the door behind them. The keeper is gone. The lighthouse is dark. And out in the storm, a ship is drifting toward the rocks.</p>
+  <div class="goal"><b>Light the lamp. Then find your way out.</b></div>
+  <p class="howto">Tap things in the room to look, take or use them. Tap an item in your satchel to hold it, then tap something to use it there, or tap another item to combine them. Stuck? The bulb gives hints, the magnifier shows what you can tap. Progress saves automatically.</p>
+  <div class="row" style="justify-content:flex-start">${saved?`<button class="btn pri" id="cont">Continue · ${fmt(S.t)}</button><button class="btn" id="newg">New game</button>`:`<button class="btn pri" id="begin">Begin</button>`}</div></div>`);
+  $('#mx').remove();
+  const start=()=>{audio();S.started=true;closeM();say(INTRO);setTimeout(lightning,1500)};
+  if(saved){$('#cont').onclick=()=>{audio();closeM();say('You\'re back in the '+ROOMS[S.room].toLowerCase()+'.')};$('#newg').onclick=()=>{const m=S.muted;S=fresh();S.muted=m;resetF();start()}}
+  else $('#begin').onclick=()=>{const m=S.muted;S=fresh();S.muted=m;resetF();start()};
+}
+function menu(){
+  modal(`<h2>Menu</h2><p>Time ${fmt(S.t)} · ${S.hints} hints · ${S.inv.length} items</p><div class="row" style="justify-content:flex-start"><button class="btn" id="mt">Back to title</button><button class="btn" id="mr">Restart from the beginning</button></div><div id="mconf"></div>`);
+  $('#mt').onclick=()=>title();
+  $('#mr').onclick=()=>{$('#mconf').innerHTML=`<div class="goal">Wipe your progress and start over? <div class="row" style="justify-content:flex-start"><button class="btn pri" id="my">Yes, restart</button><button class="btn" id="mn">Keep playing</button></div></div>`;
+    $('#my').onclick=()=>{const m=S.muted;S=fresh();S.muted=m;resetF();S.started=true;closeM();say(INTRO)};$('#mn').onclick=closeM};
+}
+
+/* ---------- events ---------- */
+$('#scene').addEventListener('click',e=>{audio();const h=e.target.closest('[data-hs]');if(!h)return;const id=h.dataset.hs;if(S.sel)useOn(S.sel,id);else look(id);save()});
+$('#scene').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.hs){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#slots').addEventListener('click',e=>{audio();const b=e.target.closest('[data-item]');if(!b)return;const k=b.dataset.item;
+  if(S.sel&&S.sel!==k){const a=S.sel;S.sel=null;combine(a,k);render();return}
+  S.sel=S.sel===k?null:k;sfx('tap');render();if(S.sel)say(`<em>${I[k].n}.</em> ${I[k].d}`)});
+$('#selinfo').addEventListener('click',e=>{if(e.target.id==='bExam')examine(S.sel);if(e.target.id==='bDrop'){S.sel=null;render()}});
+$('#rooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(b)go(b.dataset.room)});
+$('#bHint').onclick=()=>{audio();openHint()};
+$('#bMenu').onclick=menu;
+$('#bReveal').onclick=()=>{const st=$('#stage');st.classList.add('reveal');sfx('tap');setTimeout(()=>st.classList.remove('reveal'),1600)};
+$('#bSound').onclick=()=>{audio();S.muted=!S.muted;if(master)master.gain.value=S.muted?0:.8;sndIcon();save()};
+function sndIcon(){$('#sndIcon').innerHTML=S.muted?'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'}
+setInterval(()=>{if(S.started&&!F.won&&!document.hidden&&!($('#modal').hidden===false&&$('#card').querySelector('.title-card'))){S.t++;$('#timer').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+document.addEventListener('visibilitychange',()=>{if(AC){document.hidden?AC.suspend():AC.resume()}});
+
+const boot=d=>{if(d&&d.v===1){S=Object.assign(fresh(),d);resetF()}$('#timer').textContent=fmt(S.t);render();requestAnimationFrame(centerStage);say(INTRO);if(F.won){S.started=false}title()};
+boot(undefined);
+}
+</script>
+
+</body></html>
