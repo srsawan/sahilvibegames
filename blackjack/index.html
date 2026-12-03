@@ -337,7 +337,7 @@ body.mp .sp{display:none!important}
 
 <div class="modal" id="mSet" hidden>
   <div class="sheet">
-    <h2>Table rules</h2>
+    <h2>Table rules <small style="font:500 12px 'DM Sans';color:var(--mute);letter-spacing:0">Game v3</small></h2>
     <p class="hint2 mpo" id="ruleNote"></p>
     <label class="opt rule"><span>Decks in the shoe<small>Reshuffles at the cut card (about 75% dealt)</small></span><select id="oDecks"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label>
     <label class="opt rule"><span>Dealer hits soft 17<small>Off: dealer stands on all 17s</small></span><input type="checkbox" id="oH17"></label>
@@ -393,6 +393,7 @@ body.mp .sp{display:none!important}
     <label class="fld">Your name<input class="inp" id="jName" maxlength="14" autocomplete="nickname" placeholder="Your name"></label>
     <button class="btn gold full" id="jGo">Join the table</button>
     <div id="jWait" class="wait" style="justify-content:center;margin-top:12px;text-align:center" hidden><div class="spin"></div><span id="jWaitT">Connecting to the table…</span></div>
+    <p class="hint2" id="jDiag" style="margin-top:12px;font-size:11.5px;opacity:.8">Game v3</p>
     <div class="err" id="jErr"></div>
     <div class="foot"><button class="lnk" id="jSolo">Play solo instead</button></div>
   </div>
@@ -405,7 +406,8 @@ body.mp .sp{display:none!important}
       <div class="code" id="iCode"></div>
       <div class="linkbox"><input class="inp" id="iLink" readonly aria-label="Invite link"><button class="btn gold" id="iCopy">Copy link</button></div>
       <div class="qrw"><div id="iQR"></div><div class="hint2">Sitting together? Your friend can scan this with their phone camera.<br><button class="btn" id="iShare" style="margin-top:8px" hidden>Share…</button></div></div>
-      <p class="hint2" id="iHostNote"><b style="color:var(--gold)">Keep this page open on your screen.</b> You're the host, so the table runs on your device. After you send the link, come straight back here: phones pause games that are in the background.</p>
+      <p class="hint2" id="iDiag" style="font-size:11.5px;opacity:.8"></p>
+      <p class="hint2" id="iHostNote"><b style="color:var(--gold)">Keep this page open on your screen.</b> You're the host, so the table runs on your device. After you send the link, come straight back here: phones pause games that are in the background. Your friend needs their own phone or computer; a second tab on your phone won't work.</p>
     </div>
     <div id="iLocal" hidden>
       <p class="sub">Everyone takes turns on this screen. The bar at the bottom always says whose turn it is.</p>
@@ -685,12 +687,19 @@ const COLORS=['#e2c06b','#4fc3c9','#ef8a76','#b195f5'],EMO=['👏','😂','😬'
 const PEER_URLS=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
 const MQTT_URLS=['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'];
 /* backup route: a relay through public MQTT brokers over secure websockets, for networks where a direct link can't be made */
-const BROKERS=QS.get('mqtt')?[QS.get('mqtt')]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=QS.get('mqtt')?[{n:'Test',u:QS.get('mqtt')}]:[{n:'Shiftr',u:'wss://public.cloud.shiftr.io',o:{username:'public',password:'public'}},{n:'EMQX',u:'wss://broker.emqx.io:8084/mqtt'},{n:'HiveMQ',u:'wss://broker.hivemq.com:8884/mqtt'},{n:'Mosquitto',u:'wss://test.mosquitto.org:8081/mqtt'}];
+const VERSION='v3';
+/* connection report shown on screen so problems can be described exactly */
+const DIAG={rtc:'',relay:{},note:''};
+function diagText(){const r=Object.entries(DIAG.relay),mark=v=>v==='ok'?'✓':v==='fail'?'✗':'…';
+  return `Game ${VERSION} · Direct link: ${DIAG.rtc||'not tried'} · Backup: ${r.length?r.map(([n,v])=>n+' '+mark(v)).join(', '):'not needed yet'}${DIAG.note?' · '+DIAG.note:''}`}
+function paintDiag(){const t=diagText();for(const id of ['#jDiag','#iDiag'])if($(id))$(id).textContent=t}
 const NORTC=QS.has('nortc'); /* testing only: skip the direct link */
 const TOPIC=code=>'sahilvibegames/bj/v1/'+code;
 const rid=()=>Math.random().toString(36).slice(2,10);
 function mkRelayConn(cl,topic,onEnd){const h={},c={open:true,relay:true,on(ev,f){(h[ev]=h[ev]||[]).push(f)},emit(ev,x){(h[ev]||[]).forEach(f=>f(x))},send(m){if(c.open)try{cl.publish(topic,JSON.stringify(m))}catch(e){}},close(){if(!c.open)return;c.open=false;onEnd(c);c.emit('close')}};return c}
-function mqConnect(u,id){try{const cl=mqtt.connect(u,{clientId:id,reconnectPeriod:4000,connectTimeout:10000,clean:true,keepalive:30});cl.on('error',()=>{});return cl}catch(e){return null}}
+function mqConnect(b,id){DIAG.relay[b.n]='…';paintDiag();try{const cl=mqtt.connect(b.u,Object.assign({clientId:id,reconnectPeriod:4000,connectTimeout:10000,clean:true,keepalive:30},b.o||{}));
+  cl.on('connect',()=>{DIAG.relay[b.n]='ok';paintDiag()});const bad=()=>{if(!cl.connected){DIAG.relay[b.n]='fail';paintDiag()}};cl.on('error',bad);cl.on('offline',bad);cl.on('close',bad);return cl}catch(e){DIAG.relay[b.n]='fail';paintDiag();return null}}
 const QR_URLS=['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let prof={};try{prof=JSON.parse(localStorage.getItem('bj-mp-v1')||'{}')||{}}catch(e){}
@@ -821,7 +830,8 @@ async function hostRoom(name){$('#fErr').textContent='';$('#fHost').disabled=tru
   const relayReady=loadScript(MQTT_URLS).then(()=>true,()=>false);
   const fallback=(peer,msgTxt)=>relayReady.then(r=>{if(r)return true;try{peer.destroy()}catch(e){}hostFail(msgTxt);return false});
   const tryOpen=n=>{const code=Array.from({length:5},()=>ABC[rnd(ABC.length)]).join('');let ok=false;const peer=newPeer(PFX+code.toLowerCase());
-    const open=()=>{if(ok)return;ok=true;clearTimeout(to);if(!startMP('host',[name])){peer.destroy();return hostFail('Finish this hand first.')}
+    peer.on('open',()=>{DIAG.rtc='ready ✓';paintDiag()});
+    const open=()=>{if(ok)return;ok=true;if(!DIAG.rtc)DIAG.rtc='server unreachable ✗';clearTimeout(to);if(!startMP('host',[name])){peer.destroy();return hostFail('Finish this hand first.')}
       MP.peer=peer;MP.code=code;hostRelay(code);
       MP.ping=setInterval(()=>{const now=Date.now();for(const c of [...MP.conns.values()]){if(now-c.seen>15000){try{c.close()}catch(e){}dropConn(c)}else try{c.send({t:'ping'})}catch(e){}}},2500);
       hostFail('');publish();hostMsg('Your table is open. Send the link to a friend','good',2600);publish();openInv()};
@@ -830,7 +840,7 @@ async function hostRoom(name){$('#fErr').textContent='';$('#fHost').disabled=tru
     peer.on('open',open);
     peer.on('error',e=>{if(ok)return;
       if(e.type==='unavailable-id'&&n<4){clearTimeout(to);try{peer.destroy()}catch(x){}return tryOpen(n+1)}
-      clearTimeout(to);fallback(peer,"Couldn't reach the game server. Check your internet connection and try again.").then(r=>r&&open())});
+      DIAG.rtc=e.type+' ✗';clearTimeout(to);fallback(peer,"Couldn't reach the game server. Check your internet connection and try again.").then(r=>r&&open())});
     peer.on('disconnected',()=>setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500));
     peer.on('connection',hostConn)};
   tryOpen(0)}
@@ -868,20 +878,21 @@ addEventListener('pagehide',()=>{if(MP&&MP.mode==='host')bcast({t:'bye'});else i
 function leaveTable(){leaving=true;if(MP&&MP.mode==='guest'){const me=V&&V.seats.find(mine);if(me)send({t:'leave',s:me.id})}if(MP&&MP.mode==='host')bcast({t:'bye'});setTimeout(()=>location.href=location.pathname,MP&&MP.mode!=='local'?250:0)}
 
 /* ---------- guest ---------- */
-function joinFail(t){if(MP&&MP.peer)try{MP.peer.destroy()}catch(e){}if(MP){clearTimeout(MP.joinTO);clearTimeout(MP.relayT);clearTimeout(MP.slowT);clearInterval(MP.helloI);for(const cl of MP.mqs||[])try{cl.end(true)}catch(e){}}MP=null;$('#jWaitT').textContent='Connecting to the table…';$('#jWait').hidden=true;$('#jGo').disabled=false;$('#jGo').textContent='Try again';$('#jErr').textContent=t}
+function joinFail(t){paintDiag();if(MP&&MP.peer)try{MP.peer.destroy()}catch(e){}if(MP){clearTimeout(MP.joinTO);clearTimeout(MP.relayT);clearTimeout(MP.slowT);clearInterval(MP.helloI);for(const cl of MP.mqs||[])try{cl.end(true)}catch(e){}}MP=null;$('#jWaitT').textContent='Connecting to the table…';$('#jWait').hidden=true;$('#jGo').disabled=false;$('#jGo').textContent='Try again';$('#jErr').textContent=t}
 async function joinRoom(){const name=($('#jName').value.trim()||'Player').slice(0,14);prof.name=name;saveProf();
   $('#jGo').disabled=true;$('#jErr').textContent='';$('#jWait').hidden=false;
-  MP={mode:'guest',code:ROOM_Q,me:CID,conns:new Map(),name,lastPing:Date.now(),via:'',mqs:[]};const me=MP;
-  me.joinTO=setTimeout(()=>{if(!V&&MP===me)joinFail("The table isn't answering. Make sure your friend's game is open on their screen (not in the background), then tap Try again.")},60000);
+  MP={mode:'guest',code:ROOM_Q,me:CID,conns:new Map(),name,lastPing:Date.now(),via:'',mqs:[]};const me=MP;DIAG.rtc='trying…';DIAG.relay={};DIAG.note='';paintDiag();
+  me.joinTO=setTimeout(()=>{if(!V&&MP===me)joinFail("The table isn't answering. Make sure your friend's game is open on their screen (not in the background), then tap Try again. If it keeps happening, send a screenshot of this box.")},60000);
   me.slowT=setTimeout(()=>{if(!V&&MP===me)$('#jWaitT').textContent='Still trying… your friend needs the game open on their screen'},15000);
   /* try a direct link first; if nothing arrives in 5 seconds, also try the backup relay */
-  me.relayT=setTimeout(()=>{if(MP===me&&!V)startRelay()},NORTC?0:5000);
+  me.relayT=setTimeout(()=>{if(MP===me&&!V){if(DIAG.rtc==='trying…')DIAG.rtc='no answer yet';startRelay()}},NORTC?0:4000);
   let ok=true;try{await needPeer()}catch(e){ok=false}
   if(MP!==me)return;
-  if(!ok||NORTC)return startRelay();
+  if(!ok||NORTC){DIAG.rtc=ok?'skipped':'engine failed to load ✗';return startRelay()}
   const peer=newPeer();me.peer=peer;
   peer.on('open',()=>gConnect());
   peer.on('error',e=>{if(e.type==='browser-incompatible'&&!V)return joinFail("This browser can't do online play. Try Chrome, Safari or Firefox.");
+    DIAG.rtc=(e.type==='peer-unavailable'?'table not found on server':e.type)+' ✗';paintDiag();
     if(MP===me&&!V&&!me.via)startRelay()});
   peer.on('disconnected',()=>setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1000))}
 function startRelay(){const me=MP;if(!me||me.mode!=='guest'||me.relayOn)return;me.relayOn=true;
@@ -889,7 +900,7 @@ function startRelay(){const me=MP;if(!me||me.mode!=='guest'||me.relayOn)return;m
     me.mqs=BROKERS.map(u=>{const cl=mqConnect(u,'bjg'+rid());if(!cl)return null;
       cl.on('connect',()=>{cl.subscribe(TOPIC(me.code)+'/g/'+CID,()=>{if(!me.mq||me.mq===cl)cl.publish(TOPIC(me.code)+'/h',JSON.stringify(hello()))})});
       cl.on('message',(t,b)=>{if(MP!==me||me.via==='rtc')return;let d;try{d=JSON.parse(b.toString())}catch(e){return}
-        if(!me.mq){me.mq=cl;me.via='relay';me.mqs.forEach(o=>o!==cl&&o.end(true));me.mqs=[cl];clearInterval(me.helloI);
+        if(!me.mq){me.mq=cl;me.via='relay';DIAG.note='connected through backup ✓';paintDiag();me.mqs.forEach(o=>o!==cl&&o.end(true));me.mqs=[cl];clearInterval(me.helloI);
           if(me.peer)try{me.peer.destroy()}catch(e){}me.peer=null;
           me.conn={open:true,send(m){try{cl.publish(TOPIC(me.code)+'/h',JSON.stringify({f:CID,d:m}))}catch(e){}},close(){}};
           me.conn.send({t:'hello',cid:CID,name:me.name})}
@@ -900,7 +911,7 @@ function startRelay(){const me=MP;if(!me||me.mode!=='guest'||me.relayOn)return;m
 function gConnect(){if(!MP||MP.via==='relay'||!MP.peer||MP.peer.destroyed||MP.peer.disconnected)return;const old=MP.conn;MP.conn=null;if(old)try{old.close()}catch(e){}
   const c=MP.peer.connect(PFX+MP.code.toLowerCase(),{serialization:'json',reliable:true});MP.conn=c;
   c.on('open',()=>{if(c===MP.conn)c.send({t:'hello',cid:CID,name:MP.name})});
-  c.on('data',d=>{if(c===MP.conn){if(!MP.via)MP.via='rtc';onGuestData(d)}});
+  c.on('data',d=>{if(c===MP.conn){if(!MP.via){MP.via='rtc';DIAG.rtc='connected ✓';paintDiag();for(const cl of MP.mqs||[])try{cl.end(true)}catch(e){}MP.mqs=[];clearInterval(MP.helloI);c.send({t:'hello',cid:CID,name:MP.name})}onGuestData(d)}});
   c.on('close',()=>{if(c===MP.conn&&V)lost()});c.on('error',()=>{if(c===MP.conn&&V)lost()})}
 function onGuestData(d){if(!d||typeof d!=='object'||!MP)return;MP.lastPing=Date.now();
   if(d.t==='state'){if(!V){clearTimeout(MP.joinTO);$('#mJoin').hidden=true;wakeLock();setTimeout(()=>msg("You're in. Place a bet when you're ready",'good',2400),400)}
@@ -1050,7 +1061,7 @@ function openInv(){if(!MP||!V&&MP.mode!=='host')return;const local=MP.mode==='lo
   $('#iHostNote').hidden=MP.mode!=='host';$('#iLeave').textContent='Leave table';
   if(!local){$('#iCode').textContent=MP.code;$('#iLink').value=roomLink();$('#iShare').hidden=!navigator.share;$('#iCopy').textContent='Copy link';
     if(!$('#iQR').innerHTML)loadScript(QR_URLS).then(()=>{const q=qrcode(0,'M');q.addData(roomLink());q.make();$('#iQR').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}).catch(()=>{})}
-  paintInvList();$('#mInv').hidden=false}
+  paintDiag();paintInvList();$('#mInv').hidden=false}
 function paintInvList(){if(!V)return;const host=MP&&MP.mode==='host';
   $('#iList').innerHTML=V.seats.map(s=>{const net=s.bank-s.buyins;return`<li><i class="dot" style="--sc:${s.color}"></i><b>${esc(s.name)}${mine(s)&&V.mode!=='local'?' (you)':''}${s.owner==='host'&&V.mode==='host'?' · host':''}</b><span>${s.away?'Reconnecting… ':''}${money(s.bank)} <span style="color:${net>0?'#7fe0a3':net<0?'#ff9a9f':'inherit'}">${net>0?'+':net<0?'−':''}${net?money(Math.abs(net)):''}</span></span>${host&&s.away&&s.owner!=='host'?`<button class="btn" data-kick="${s.id}">Remove</button>`:''}${V.mode==='local'&&V.seats.length>1&&!s.inRound&&V.phase==='bet'?`<button class="btn" data-rm="${s.id}">Remove</button>`:''}</li>`}).join('');
   $('#iAdd').disabled=V.seats.length>=MAXSEATS;$('#iNew').disabled=V.seats.length>=MAXSEATS}
