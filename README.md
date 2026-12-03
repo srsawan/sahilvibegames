@@ -6,7 +6,7 @@ Little browser games built for fun. Each game is a single `index.html` file with
 | --- | --- | --- |
 | Blackwater Hall | A murder mystery: question suspects, gather clues, name the killer. | [`blackwater-hall/`](blackwater-hall/) |
 | Gullrock Light | An escape room set in a lighthouse. | [`gullrock-light/`](gullrock-light/) |
-| Blackjack | A casino blackjack table with a strategy coach and card-counting trainer. | [`blackjack/`](blackjack/) |
+| Blackjack | A casino blackjack table with a strategy coach and card-counting trainer. Play solo, with up to 3 friends online (share a link, peer-to-peer), or pass and play on one screen. | [`blackjack/`](blackjack/) |
 
 ## Playing
 
